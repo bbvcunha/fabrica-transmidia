@@ -198,20 +198,48 @@ class GraduationMetricsTracker:
         return self.shadow_agreements / float(self.shadow_total_comparisons)
 
 
-@dataclass
+def _default_screenwriter() -> ScreenwriterPort:
+    from src.agents.screenwriter import AgentCanonScreenwriter
+
+    return AgentCanonScreenwriter()
+
+
+def _default_critic() -> ShowrunnerCriticPort:
+    from src.agents.showrunner_critic import AgentShowrunnerCritic
+
+    return AgentShowrunnerCritic()
+
+
+def _default_visual_director() -> VisualDirectorPort:
+    from src.agents.visual_director import AgentVisualDirector
+
+    return AgentVisualDirector()
+
+
+def _default_qa_guardian() -> ContinuityQAPort:
+    from src.agents.continuity_qa import AgentContinuityQAGuardian
+
+    return AgentContinuityQAGuardian()
+
+
+@dataclass(kw_only=True)
 class OrchestratorDependencies:
-    """Conjunto injetável de motores, provedores e portas cognitivas do `Core_DAG_Orchestrator`."""
+    """Conjunto injetável de motores, provedores e portas cognitivas do `Core_DAG_Orchestrator`.
+
+    Os 4 agentes cognitivos reais (`screenwriter`, `critic`, `visual_director`, `qa_guardian`)
+    são instanciados como padrão quando não sobrescritos por fakes/mocks em testes.
+    """
 
     db: OrchestratorDB
     finops: FinOpsEngine
     media_provider: MediaProviderAdapter
-    screenwriter: ScreenwriterPort
-    critic: ShowrunnerCriticPort
-    visual_director: VisualDirectorPort
-    qa_guardian: ContinuityQAPort
     audio_engine: AudioEnginePort
     mastering_engine: EditorialMasteringPort
     publisher: PublisherPort
+    screenwriter: ScreenwriterPort = field(default_factory=_default_screenwriter)
+    critic: ShowrunnerCriticPort = field(default_factory=_default_critic)
+    visual_director: VisualDirectorPort = field(default_factory=_default_visual_director)
+    qa_guardian: ContinuityQAPort = field(default_factory=_default_qa_guardian)
     notifier: NotificationChannel = field(default_factory=InMemoryNotifier)
     graduation_tracker: GraduationMetricsTracker = field(
         default_factory=GraduationMetricsTracker
