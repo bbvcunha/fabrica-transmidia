@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import uuid
+from pathlib import Path
 
 from src.domain.enums import (
     CoQCategory,
@@ -13,28 +14,113 @@ from src.domain.enums import (
     ShotRecoveryAction,
 )
 from src.domain.governance import ExceptionTicket
+from src.engines.ffmpeg_master import (
+    compute_file_sha256,
+    render_fallback_25d,
+    trim_tail,
+)
+from src.engines.media_inspector import probe_media_duration_sec
 from src.finops.engine import MAX_FALLBACK_25D_PER_EPISODE
 from src.orchestrator.nodes.common import (
     MAX_REGENERATE_PER_SHOT,
     OrchestratorDependencies,
+    QAEvaluation,
     apply_spend,
     pause_for_hitl,
     record_g01,
 )
 from src.orchestrator.state import (
+    PipelineEnvelope,
     PipelineState,
+    ShotState,
     build_idempotency_key,
     envelope_to_state,
     state_to_envelope,
 )
 from src.providers.base import ConversationalEditRequest, VideoShotRequest
 
+_VIDEO_SUFFIXES: frozenset[str] = frozenset({".mp4", ".mov", ".mkv", ".webm"})
+_IMAGE_SUFFIXES: frozenset[str] = frozenset({".png", ".jpg", ".jpeg", ".webp", ".bmp"})
+
+
+def _collect_existing_reference_images(shot: ShotState, env: PipelineEnvelope) -> list[Path]:
+    """Coleta imagens canônicas e keyframes existentes em disco para o pré-filtro perceptual."""
+    candidates: list[str] = []
+    if shot.keyframe_uri:
+        candidates.append(shot.keyframe_uri)
+    candidates.extend(shot.reference_uris)
+    if env.canon_ledger is not None:
+        ledger = env.canon_ledger
+        candidates.append(ledger.dupla_height_sheet.reference_image_uri)
+        candidates.append(ledger.prop_kit.sheet_uri)
+        candidates.extend(p.empty_plate_uri for p in ledger.set_plates)
+        candidates.extend(d.anchor_image_uri for d in ledger.hero_dishes)
+        candidates.extend(h.reference_image_uri for h in ledger.hands_sheets)
+
+    valid: list[Path] = []
+    seen: set[Path] = set()
+    for raw in candidates:
+        if not raw:
+            continue
+        p = Path(raw)
+        if p.is_file() and p.suffix.lower() in _IMAGE_SUFFIXES:
+            resolved = p.resolve()
+            if resolved not in seen:
+                seen.add(resolved)
+                valid.append(p)
+    return valid
+
+
+def _maybe_run_local_trim_tail(
+    shot: ShotState,
+    trim_sec: float = 1.0,
+) -> tuple[str | None, str | None, float]:
+    """Executa `trim_tail` via FFmpeg quando `shot.asset_path` é um clipe real em disco."""
+    new_duration = round(shot.duration_sec - trim_sec, 2)
+    if not shot.asset_path:
+        return shot.asset_path, shot.asset_sha256, new_duration
+    clip_path = Path(shot.asset_path)
+    if not (clip_path.is_file() and clip_path.suffix.lower() in _VIDEO_SUFFIXES):
+        return shot.asset_path, shot.asset_sha256, new_duration
+
+    trimmed_out = clip_path.parent / f"{clip_path.stem}_trimmed{clip_path.suffix}"
+    trimmed = trim_tail(clip_path, trim_sec, output_path=trimmed_out, min_duration_sec=2.0)
+    real_dur = round(probe_media_duration_sec(trimmed), 2)
+    return str(trimmed), compute_file_sha256(trimmed), real_dur
+
+
+def _maybe_run_local_fallback_25d(shot: ShotState) -> tuple[str, str]:
+    """Executa `render_fallback_25d` via FFmpeg se o keyframe for uma imagem real em disco."""
+    fallback_uri = shot.keyframe_uri or shot.asset_path or f"25d_{shot.shot_id}.mp4"
+    fallback_sha = (
+        shot.keyframe_sha256
+        or shot.asset_sha256
+        or hashlib.sha256(fallback_uri.encode()).hexdigest()
+    )
+    kf_candidate = Path(shot.keyframe_uri) if shot.keyframe_uri else None
+    if (
+        kf_candidate is not None
+        and kf_candidate.is_file()
+        and kf_candidate.suffix.lower() in _IMAGE_SUFFIXES
+    ):
+        try:
+            rendered_out = kf_candidate.parent / f"{shot.shot_id}_fallback_25d.mp4"
+            rendered = render_fallback_25d(
+                kf_candidate,
+                duration_sec=max(2.0, shot.duration_sec),
+                output_path=rendered_out,
+            )
+            return str(rendered), compute_file_sha256(rendered)
+        except Exception:
+            return fallback_uri, fallback_sha
+    return fallback_uri, fallback_sha
+
 
 def run_m5_continuity_qa(
     deps: OrchestratorDependencies,
     state: PipelineState,
 ) -> PipelineState:
-    """Executa `M5` (`T-22`–`T-25`): auditoria de continuidade e escada de recuperação."""
+    """Executa `M5` (`T-22`–`T-25`): pré-filtro perceptual, VLM QA e escada de recuperação."""
     env = state_to_envelope(state)
     env.current_stage = "M5"
     ep = env.episode_input
@@ -43,9 +129,12 @@ def run_m5_continuity_qa(
     for idx in range(len(env.shots)):
         shot = env.shots[idx]
         if shot.fallback_25d_used:
+            fb_uri, fb_sha = _maybe_run_local_fallback_25d(shot)
             env.shots[idx] = shot.model_copy(
                 update={
                     "recovery_action": ShotRecoveryAction.FALLBACK_25D,
+                    "asset_path": fb_uri,
+                    "asset_sha256": fb_sha,
                     "qa_score": 1.0,
                 }
             )
@@ -53,7 +142,35 @@ def run_m5_continuity_qa(
 
         while True:
             shot = env.shots[idx]
-            eval_res = deps.qa_guardian.evaluate_shot(shot, env)
+
+            # Cascata 1 (US$ 0): pré-filtro perceptual local DINOv2/CLIP antes do VLM pago
+            eval_res: QAEvaluation | None = None
+            if deps.perceptual_filter is not None and shot.asset_path:
+                clip_path = Path(shot.asset_path)
+                if clip_path.is_file() and clip_path.suffix.lower() in _VIDEO_SUFFIXES:
+                    refs = _collect_existing_reference_images(shot, env)
+                    if refs:
+                        pf_res = deps.perceptual_filter.evaluate_clip(
+                            clip_path,
+                            refs,
+                            work_dir=clip_path.parent / ".qa_frames" / shot.shot_id,
+                        )
+                        if pf_res.rejected_early:
+                            eval_res = QAEvaluation(
+                                score=max(0.0, min(1.0, float(pf_res.mean_similarity))),
+                                critical_zero=True,
+                                tail_only_defect=False,
+                                error_code="PERCEPTUAL_PREFILTER_REJECT",
+                                corrective_instruction=(
+                                    pf_res.reason
+                                    or "Corrigir paleta/enquadramento divergente do cânone visual."
+                                ),
+                                cost_usd=0.0,
+                            )
+
+            if eval_res is None:
+                eval_res = deps.qa_guardian.evaluate_shot(shot, env)
+
             if not apply_spend(
                 deps,
                 env,
@@ -87,9 +204,14 @@ def run_m5_continuity_qa(
                 and not shot.trim_tail_applied
                 and (shot.duration_sec - 1.0) >= 2.0
             ):
+                trimmed_path, trimmed_sha, trimmed_dur = _maybe_run_local_trim_tail(
+                    shot, trim_sec=1.0
+                )
                 env.shots[idx] = shot.model_copy(
                     update={
-                        "duration_sec": round(shot.duration_sec - 1.0, 2),
+                        "duration_sec": trimmed_dur,
+                        "asset_path": trimmed_path,
+                        "asset_sha256": trimmed_sha,
                         "trim_tail_applied": True,
                         "recovery_action": ShotRecoveryAction.TRIM_TAIL,
                         "qa_error_code": eval_res.error_code,
@@ -245,12 +367,7 @@ def run_m5_continuity_qa(
                 continue
 
             # Degrau 4: FALLBACK_25D (US$ 0 sobre o keyframe já aprovado)
-            fallback_uri = shot.keyframe_uri or shot.asset_path or f"25d_{shot.shot_id}.mp4"
-            fallback_sha = (
-                shot.keyframe_sha256
-                or shot.asset_sha256
-                or hashlib.sha256(fallback_uri.encode()).hexdigest()
-            )
+            fallback_uri, fallback_sha = _maybe_run_local_fallback_25d(shot)
             env.shots[idx] = shot.model_copy(
                 update={
                     "fallback_25d_used": True,

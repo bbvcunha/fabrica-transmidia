@@ -2,6 +2,20 @@
 
 from __future__ import annotations
 
+from src.agents.audio_director import (
+    AgentAudioDirector,
+    AudioDirectorOutput,
+    MixingRecipe,
+    SFXSpotCue,
+    SonicBibleSpec,
+    build_default_sonic_bible,
+)
+from src.agents.comp_color_director import (
+    AgentCompColorDirector,
+    ColorGradeSpec,
+    CompColorOutput,
+    build_default_color_grade,
+)
 from src.agents.continuity_qa import (
     QA_PASS_THRESHOLD,
     QA_TIEBREAKER_CONFIDENCE_THRESHOLD,
@@ -54,13 +68,18 @@ from src.agents.visual_director import (
 )
 
 __all__ = [
+    "AgentAudioDirector",
     "AgentCanonScreenwriter",
+    "AgentCompColorDirector",
     "AgentContinuityQAGuardian",
     "AgentRole",
     "AgentShowrunnerCritic",
     "AgentValidationError",
     "AgentVisualDirector",
     "AttributeRubricScores",
+    "AudioDirectorOutput",
+    "ColorGradeSpec",
+    "CompColorOutput",
     "ContinuityQALLMResponse",
     "CriticDetailedResult",
     "CriticRevisionItemSpec",
@@ -69,6 +88,7 @@ __all__ = [
     "LLMProvider",
     "LLMSettings",
     "MAX_REFERENCES_PER_SHOT",
+    "MixingRecipe",
     "ModelTier",
     "QADetailedResult",
     "QA_PASS_THRESHOLD",
@@ -76,13 +96,17 @@ __all__ = [
     "RetentionLessonEntry",
     "RetentionLessonsLedger",
     "RoleModelSpec",
+    "SFXSpotCue",
     "ScreenwriterLLMResponse",
     "ShowrunnerCriticLLMResponse",
+    "SonicBibleSpec",
     "StructuredAgentRuntime",
     "StructuredRunResult",
     "TokenPricing",
     "VisualDirectorLLMResponse",
     "VisualShotPlan",
+    "build_default_color_grade",
+    "build_default_sonic_bible",
     "build_multimodal_image_blocks",
     "create_chat_model",
     "create_genai_client",

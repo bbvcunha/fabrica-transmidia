@@ -434,11 +434,15 @@ def run_pilot_episode(
                 manifest_data = json.loads(
                     dropzone.manifest_path(episode_id).read_text(encoding="utf-8")
                 )
+                from PIL import Image
+
                 for entry in manifest_data.get("shots", []):
                     if entry.get("kind") == "keyframe":
                         sid = str(entry["shot_id"])
                         kf_file = inbox_dir / f"{sid}_keyframe.png"
-                        kf_file.write_bytes(f"DRY_RUN_KEYFRAME_{sid}".encode())
+                        Image.new("RGB", (540, 960), color=(198, 128, 72)).save(
+                            kf_file, format="PNG"
+                        )
                         sha = compute_file_sha256(kf_file)
                         (inbox_dir / f"{sid}_keyframe.png.sha256").write_text(
                             sha, encoding="utf-8"
@@ -465,6 +469,132 @@ def run_pilot_episode(
             manifest_path=str(manifest_path),
             manifest_exists=manifest_path.is_file(),
             manifest_shot_entries=entries_count,
+            pending_gates=pending_gates,
+            total_spent_usd=env.total_spent_usd,
+        )
+    finally:
+        db.close()
+
+
+@dataclass(frozen=True, slots=True)
+class PilotResumeResult:
+    """Resumo serializável do `resume` (`inbox_flow/ -> M5 -> M6 -> M7 -> MP4 + D-48B`)."""
+
+    episode_id: str
+    mode: str
+    current_stage: str
+    job_status: str
+    completed_stages: list[str]
+    master_video_uri: str | None
+    master_video_sha256: str | None
+    handover_pack_path: str | None
+    g03_r3_passed: bool
+    g03_r4_passed: bool
+    pending_gates: list[str]
+    total_spent_usd: float
+
+
+def resume_pilot_episode(
+    *,
+    episode_id: str,
+    jobs_dir: Path = Path("jobs"),
+    db_path: Path | None = None,
+    live: bool = False,
+    auto_approve_hitl: bool = True,
+    fps: int = 30,
+    perceptual_threshold: float = 0.55,
+) -> PilotResumeResult:
+    """Retoma um episódio pausado em `flow_dropzone`, ingere `inbox_flow/` e gera MP4 + `D-48B`."""
+    from src.agents import AgentAudioDirector, AgentCompColorDirector
+    from src.engines import (
+        LocalAudioMasteringEngine,
+        LocalEditorialMasteringEngine,
+        LocalPerceptualFilter,
+        OfflineDeterministicTTSProvider,
+        create_tts_provider,
+    )
+
+    resolved_db = db_path if db_path is not None else jobs_dir / "pilot_orchestrator.db"
+    if not resolved_db.is_file():
+        raise FileNotFoundError(f"Banco SQLite do piloto não encontrado: {resolved_db}")
+
+    db = OrchestratorDB(resolved_db)
+    finops = FinOpsEngine(db)
+    dropzone = FlowDropzoneAdapter(jobs_base_dir=jobs_dir)
+
+    try:
+        if live:
+            settings = LLMSettings()
+            qa_guardian: Any = AgentContinuityQAGuardian(settings=settings, finops=finops)
+            audio_director: Any = AgentAudioDirector(settings=settings, finops=finops)
+            comp_color_director: Any = AgentCompColorDirector(settings=settings, finops=finops)
+            tts_provider: Any = create_tts_provider()
+        else:
+            qa_guardian = _StubQA()
+            audio_director = None
+            comp_color_director = None
+            tts_provider = OfflineDeterministicTTSProvider()
+
+        audio_engine = LocalAudioMasteringEngine(
+            jobs_base_dir=jobs_dir,
+            tts_provider=tts_provider,
+            audio_director=audio_director,
+            finops=finops if live else None,
+        )
+        mastering_engine = LocalEditorialMasteringEngine(
+            jobs_base_dir=jobs_dir,
+            comp_color_director=comp_color_director,
+            fps=fps,
+        )
+        perceptual_filter = LocalPerceptualFilter(threshold=perceptual_threshold)
+
+        deps = OrchestratorDependencies(
+            db=db,
+            finops=finops,
+            media_provider=dropzone,
+            qa_guardian=qa_guardian,
+            perceptual_filter=perceptual_filter,
+            audio_engine=audio_engine,
+            mastering_engine=mastering_engine,
+            publisher=_StubPublisher(),
+            notifier=InMemoryNotifier(),
+        )
+        orch = CoreDAGOrchestrator(deps)
+
+        env = orch.get_state_envelope(episode_id)
+        max_resume_steps = 8
+        for _ in range(max_resume_steps):
+            pending = orch.pending_interrupts(episode_id)
+            if not pending:
+                break
+            gate_id = str(pending[0].get("gate_id", ""))
+            if gate_id in {"M4/FLOW_DROPZONE_VIDEOS", "M3/FLOW_DROPZONE_KEYFRAMES"}:
+                env = orch.resume_episode(episode_id, {"status": "inbox_flow_deposited"})
+            elif auto_approve_hitl:
+                env = orch.resume_episode(episode_id, {"decision": "APROVADO"})
+            else:
+                break
+
+        r3_logs = [log for log in env.g03_logs if log.check_id == "G-03-R3"]
+        r4_logs = [log for log in env.g03_logs if log.check_id == "G-03-R4"]
+        handover_json = jobs_dir / episode_id / "master" / "D-48B.json"
+        pending_gates = [
+            str(item.get("gate_id", "unknown")) for item in orch.pending_interrupts(episode_id)
+        ]
+        db_row = db.get_episode(episode_id)
+        active_stage = str(db_row["current_stage"]) if db_row is not None else env.current_stage
+
+        return PilotResumeResult(
+            episode_id=episode_id,
+            mode="live" if live else "dry-run",
+            current_stage=active_stage,
+            job_status=env.job_status.value,
+            completed_stages=list(env.completed_stages),
+            master_video_uri=env.master_video_uri,
+            master_video_sha256=env.master_video_sha256,
+            handover_pack_path=str(handover_json) if handover_json.is_file() else None,
+            g03_r3_passed=bool(r3_logs and r3_logs[-1].pass_fail),
+            g03_r4_passed=bool(r4_logs and r4_logs[-1].pass_fail),
             pending_gates=pending_gates,
             total_spent_usd=env.total_spent_usd,
         )
@@ -500,8 +630,55 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def build_resume_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="run_pilot_episode resume",
+        description="Ingere clipes em inbox_flow/ e executa M5 + M6 + M7 até MP4 final + D-48B.",
+    )
+    parser.add_argument("--episode-id", type=str, required=True, help="ID do episódio (ex.: EP01).")
+    parser.add_argument(
+        "--jobs-dir", type=Path, default=Path("jobs"), help="Diretório base de jobs/."
+    )
+    parser.add_argument("--db-path", type=Path, default=None, help="Caminho SQLite WAL opcional.")
+    parser.add_argument("--fps", type=int, default=30, choices=[24, 30], help="FPS do master.")
+    parser.add_argument(
+        "--no-auto-approve-hitl",
+        action="store_true",
+        default=False,
+        help="Pausa em gates HITL (ex.: T-31/Master_Release) sem aprovação automática.",
+    )
+    mode_group = parser.add_mutually_exclusive_group()
+    mode_group.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=True,
+        help="Execução offline com motores FFmpeg reais + TTS determinístico (padrão, US$ 0).",
+    )
+    mode_group.add_argument(
+        "--live",
+        action="store_true",
+        default=False,
+        help="Execução real usando TTS/LLMs configurados no .env.",
+    )
+    return parser
+
+
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    raw_args = list(sys.argv[1:] if argv is None else argv)
+    if raw_args and raw_args[0] == "resume":
+        r_args = build_resume_parser().parse_args(raw_args[1:])
+        r_result = resume_pilot_episode(
+            episode_id=r_args.episode_id,
+            jobs_dir=r_args.jobs_dir,
+            db_path=r_args.db_path,
+            live=bool(r_args.live),
+            auto_approve_hitl=not bool(r_args.no_auto_approve_hitl),
+            fps=int(r_args.fps),
+        )
+        print(json.dumps(asdict(r_result), ensure_ascii=False, indent=2))
+        return 0
+
+    args = build_parser().parse_args(raw_args)
     result = run_pilot_episode(
         source_path=args.source,
         canon_path=args.canon,

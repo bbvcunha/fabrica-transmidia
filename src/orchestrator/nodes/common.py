@@ -148,10 +148,26 @@ class MasteringOutput:
     master_video_sha256: str
     safe_zone_metrics: VideoSafeZoneInput
     handover_pack: DistributionHandoverPack
+    cost_usd: float = 0.0
 
 
 class EditorialMasteringPort(Protocol):
     def master_episode(self, env: PipelineEnvelope) -> MasteringOutput: ...
+
+
+class PerceptualFilterPort(Protocol):
+    """Porta do pré-filtro perceptual local (`DINOv2`/`CLIP` ou fallback determinístico)."""
+
+    def evaluate_clip(
+        self,
+        clip_path: Any,
+        reference_paths: Any,
+        *,
+        work_dir: Any,
+        num_frames: int | None = None,
+        threshold: float | None = None,
+        min_frame_threshold: float | None = None,
+    ) -> Any: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -222,24 +238,38 @@ def _default_qa_guardian() -> ContinuityQAPort:
     return AgentContinuityQAGuardian()
 
 
+def _default_audio_engine() -> AudioEnginePort:
+    from src.engines.pipeline_engines import LocalAudioMasteringEngine
+
+    return LocalAudioMasteringEngine()
+
+
+def _default_mastering_engine() -> EditorialMasteringPort:
+    from src.engines.pipeline_engines import LocalEditorialMasteringEngine
+
+    return LocalEditorialMasteringEngine()
+
+
 @dataclass(kw_only=True)
 class OrchestratorDependencies:
     """Conjunto injetável de motores, provedores e portas cognitivas do `Core_DAG_Orchestrator`.
 
-    Os 4 agentes cognitivos reais (`screenwriter`, `critic`, `visual_director`, `qa_guardian`)
-    são instanciados como padrão quando não sobrescritos por fakes/mocks em testes.
+    Os agentes cognitivos e motores locais reais (`screenwriter`, `critic`, `visual_director`,
+    `qa_guardian`, `audio_engine`, `mastering_engine`) são instanciados como padrão quando não
+    sobrescritos por fakes/mocks em testes.
     """
 
     db: OrchestratorDB
     finops: FinOpsEngine
     media_provider: MediaProviderAdapter
-    audio_engine: AudioEnginePort
-    mastering_engine: EditorialMasteringPort
     publisher: PublisherPort
+    audio_engine: AudioEnginePort = field(default_factory=_default_audio_engine)
+    mastering_engine: EditorialMasteringPort = field(default_factory=_default_mastering_engine)
     screenwriter: ScreenwriterPort = field(default_factory=_default_screenwriter)
     critic: ShowrunnerCriticPort = field(default_factory=_default_critic)
     visual_director: VisualDirectorPort = field(default_factory=_default_visual_director)
     qa_guardian: ContinuityQAPort = field(default_factory=_default_qa_guardian)
+    perceptual_filter: PerceptualFilterPort | None = None
     notifier: NotificationChannel = field(default_factory=InMemoryNotifier)
     graduation_tracker: GraduationMetricsTracker = field(
         default_factory=GraduationMetricsTracker

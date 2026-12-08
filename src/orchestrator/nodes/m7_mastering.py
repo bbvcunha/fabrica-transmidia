@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from src.domain.enums import GateDecision, JobStatus
+from src.domain.enums import CoQCategory, GateDecision, JobStatus
 from src.orchestrator.nodes.common import (
     OrchestratorDependencies,
+    apply_spend,
     parse_gate_decision,
     pause_for_hitl,
     record_g01,
@@ -34,6 +35,17 @@ def run_m7_editorial_master(
     attempt = 1
     while True:
         master_out = deps.mastering_engine.master_episode(env)
+        if not apply_spend(
+            deps,
+            env,
+            cost_usd=master_out.cost_usd,
+            coq_category=CoQCategory.FIRST_PASS if attempt == 1 else CoQCategory.REWORK,
+            provider="editorial_mastering",
+            model_id="ffmpeg-master+comp-color",
+            progress_ratio=0.90,
+        ):
+            return envelope_to_state(env)
+
         r3_log = validate_safe_zone_9x16(master_out.safe_zone_metrics)
         record_g03(deps, env, r3_log)
         if not r3_log.pass_fail:
