@@ -1,0 +1,79 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fabrica-transmidia"
+version = "0.1.0"
+description = "Software autônomo orientado a cânone para produção de Reels 9:16 e expansão transmídia (v2.0)."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "langgraph>=0.2.50",
+    "langchain-core>=0.3.15",
+    "google-genai>=1.0.0",
+    "langchain-google-genai>=2.0.5",
+    "networkx>=3.4",
+    "httpx>=0.27.0",
+    "python-dotenv>=1.0.1",
+    "pillow>=10.4.0",
+]
+
+[project.optional-dependencies]
+anthropic = [
+    "langchain-anthropic>=0.3.0",
+]
+media = [
+    "opencv-python-headless>=4.10.0",
+    "opentimelineio>=0.17.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+    "mypy>=1.13.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+    "mypy>=1.13.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q --strict-markers"
+markers = [
+    "unit: testes unitários determinísticos sem I/O externo",
+    "integration: testes de integração entre módulos locais",
+    "smoke: validação rápida de scaffold e ambiente",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true

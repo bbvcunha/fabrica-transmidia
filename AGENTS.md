@@ -3,15 +3,15 @@
 ## 1. Missão do Repositório
 Software autônomo orientado a cânone para produção de vídeos curtos verticais (Reels 9:16, 30–120s) e expansão transmídia (Audiobook 5D/ASMR, HQ/Webtoon, Long-form) a partir de um livro ou história (`D-00A`).
 
-## 2. Hierarquia Canônica de Documentos (`docs/`)
+## 2. Hierarquia Canônica de Documentos (`Docs/`)
 Em caso de conflito entre arquivos, siga estritamente esta ordem de precedência:
-1. **`docs/09_arquitetura_agentica_stack_implementacao.md` (v2.0)** — Precedência absoluta para stack, código, FinOps, QA, provedores e governança de software.
-2. **`docs/08_engenharia_retencao_transmidia.md` (v2.0)** — Precedência para retenção (MrBeast + Veritasium), `D-53B`, ativos canônicos do benchmark, `D-48B`, graduação HITL e perfis transmídia.
-3. **`docs/01` a `docs/07`** — Domínio Conceitual de Referência (Camada 0). Para Job Descriptions, `docs/02` é a única fonte canônica.
+1. **`Docs/# 09 — Arquitetura Agêntica Híbrida, Governança PMBOK® 8 e Tradução de Stack (Camada de Implementação) 2.0.md` (v2.0)** — Precedência absoluta para stack, código, FinOps, QA, provedores e governança de software.
+2. **`Docs/# 08 - Engenharia retencao transmidia 2.0.md` (v2.0)** — Precedência para retenção (MrBeast + Veritasium), `D-53B`, ativos canônicos do benchmark, `D-48B`, graduação HITL e perfis transmídia.
+3. **`Docs/# 01` a `Docs/# 07`** — Domínio Conceitual de Referência (Camada 0). Para Job Descriptions, `Docs/# 02 — Lista Completa de Job Descriptions.md` é a única fonte canônica.
 
 ## 3. Proibições Absolutas (`STRICT_IMPLEMENTATION_GUARDRAIL`)
 É **estritamente proibido** introduzir código, dependências ou conectores para:
-- Softwares proprietários de cinema listados em `docs/07`: `ShotGrid/Flow Tracking`, `Autodesk Maya`, `SideFX Houdini`, `ZBrush`, `Marvelous Designer`, `Substance/Mari`, `Foundry Nuke`, `Avid Media Composer`, `Pro Tools HDX`, `Baton/Vidchecker`, `RLM/FlexLM`, `Dolby Atmos/Vision`, `DCP-o-matic`.
+- Softwares proprietários de cinema listados em `Docs/# 07 — Lista Mestre de Materiais, Ferramentas e Sistemas (Tech Stack & Insumos).md`: `ShotGrid/Flow Tracking`, `Autodesk Maya`, `SideFX Houdini`, `ZBrush`, `Marvelous Designer`, `Substance/Mari`, `Foundry Nuke`, `Avid Media Composer`, `Pro Tools HDX`, `Baton/Vidchecker`, `RLM/FlexLM`, `Dolby Atmos/Vision`, `DCP-o-matic`.
 - **`n8n`** como orquestrador principal (todo fluxo, estado, fila e ledger vivem em Python puro).
 - **`ahujasid/mcp-for-blender`** (vulnerabilidade SSRF CVE-2026-10662). Blender entra apenas na Fase 2 opcional via CLI headless (`blender --background --python`).
 - **`ArcFace`** para validação facial em 3D estilizado (usar `DINOv2/CLIP` local + rubrica VLM por atributo).
