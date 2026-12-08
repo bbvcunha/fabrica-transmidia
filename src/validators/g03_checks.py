@@ -8,7 +8,7 @@ import unicodedata
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.domain.canon import CanonStateLedger
-from src.domain.enums import EndingStrategy
+from src.domain.enums import BeatComponent, EndingStrategy, PacingMode
 from src.domain.governance import TechnicalControlLog
 from src.domain.retention import RetentionBlueprint, count_ptbr_words
 
@@ -426,3 +426,92 @@ def validate_visual_prompt(
         },
         errors=errors,
     )
+
+
+MAX_VISUAL_STATE_WINDOW_SEC = 4.0
+
+
+class PacingShotInput(BaseModel):
+    """Plano do storyboard/animatic avaliado no portão `G-01-R2` (Doc 08 Seção 4)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    shot_id: str = Field(min_length=2)
+    duration_sec: float = Field(gt=0.0)
+    component: BeatComponent
+    pacing_mode: PacingMode = PacingMode.HIGH_ENERGY
+    max_unchanged_visual_window_sec: float | None = Field(default=None, gt=0.0)
+    keyframe_approved: bool = True
+
+
+class PacingGateInput(BaseModel):
+    """Entrada determinística de timeline e keyframes para `validate_pacing_g01_r2`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    target_artifact: str = Field(default="D-11/D-13", min_length=1)
+    frame_zero_has_visible_action: bool = True
+    frame_zero_is_black_or_fade_in: bool = False
+    mute_test_first_5s_legible: bool = True
+    shots: list[PacingShotInput] = Field(min_length=1)
+
+
+def validate_pacing_g01_r2(spec: PacingGateInput) -> TechnicalControlLog:
+    """Validador determinístico `G-01-R2` (Frame 0, janelas <= 4.0s, Mute-Test e Keyframes)."""
+    errors: list[str] = []
+
+    if spec.frame_zero_is_black_or_fade_in or not spec.frame_zero_has_visible_action:
+        errors.append(
+            "Frame 0 inválido: proibido fade-in preto ou ausência de sujeito/ação visível."
+        )
+
+    if not spec.mute_test_first_5s_legible:
+        errors.append("Mute-Test reprovado: 5s iniciais sem legibilidade narrativa no mudo.")
+
+    unapproved_shots: list[str] = []
+    max_window_observed = 0.0
+
+    for shot in spec.shots:
+        window = (
+            shot.max_unchanged_visual_window_sec
+            if shot.max_unchanged_visual_window_sec is not None
+            else shot.duration_sec
+        )
+        if window > max_window_observed:
+            max_window_observed = window
+
+        allows_breathing_room = (
+            shot.component is BeatComponent.PAYOFF
+            and shot.pacing_mode is PacingMode.BREATHING_ROOM
+        )
+        if window > MAX_VISUAL_STATE_WINDOW_SEC and not allows_breathing_room:
+            errors.append(
+                f"Plano {shot.shot_id}: janela sem mudança visual ({window:.2f}s) excede "
+                f"{MAX_VISUAL_STATE_WINDOW_SEC:.1f}s fora de BREATHING_ROOM no PAYOFF."
+            )
+
+        if not shot.keyframe_approved:
+            unapproved_shots.append(shot.shot_id)
+
+    if unapproved_shots:
+        errors.append(
+            f"Keyframes não aprovados antes de M4: {sorted(unapproved_shots)}."
+        )
+
+    return TechnicalControlLog(
+        check_id="G-01-R2",
+        validator_tool="src.validators.g03_checks.validate_pacing_g01_r2",
+        target_artifact=spec.target_artifact,
+        pass_fail=not errors,
+        metrics={
+            "shots_count": len(spec.shots),
+            "unapproved_keyframes": len(unapproved_shots),
+            "max_visual_window_sec": round(max_window_observed, 2),
+            "frame_zero_valid": (
+                spec.frame_zero_has_visible_action and not spec.frame_zero_is_black_or_fade_in
+            ),
+            "mute_test_first_5s_legible": spec.mute_test_first_5s_legible,
+        },
+        errors=errors,
+    )
+
