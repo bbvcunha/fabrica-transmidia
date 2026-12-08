@@ -1,0 +1,91 @@
+"""Módulos de nós atômicos `M1`–`M8` e helpers transversais do `Core_DAG_Orchestrator`."""
+
+from src.orchestrator.nodes.common import (
+    MACRO_STAGE_TASK_MAP,
+    MAX_NO_CONFLICT_FAILURES_M2,
+    MAX_REGENERATE_PER_SHOT,
+    AudioEnginePort,
+    AudioMixOutput,
+    ContinuityQAPort,
+    EditorialMasteringPort,
+    GraduationMetricsTracker,
+    MasteringOutput,
+    OrchestratorDependencies,
+    PublisherPort,
+    PublishResult,
+    QAEvaluation,
+    ScreenwriterOutput,
+    ScreenwriterPort,
+    ShadowCriticVerdict,
+    ShowrunnerCriticPort,
+    StoryboardOutput,
+    VisualDirectorPort,
+    apply_spend,
+    build_default_handover_pack,
+    evaluate_autonomy_lifecycle,
+    parse_gate_decision,
+    pause_for_hitl,
+    record_g01,
+    record_g03,
+    record_shadow_critic_decision,
+    register_gate_rejection_and_check_breaker,
+    route_m5_to_hitl_or_m6,
+    route_or_halt,
+)
+from src.orchestrator.nodes.m1_initiation import run_m1_initiation
+from src.orchestrator.nodes.m2_canon_retention import run_m2_canon_retention
+from src.orchestrator.nodes.m3_storyboard_keyframes import run_m3_storyboard_keyframes
+from src.orchestrator.nodes.m4_video_generation import (
+    reconcile_m4_unknown_shots,
+    run_m4_video_generation,
+)
+from src.orchestrator.nodes.m5_continuity_qa import (
+    run_m5_continuity_qa,
+    run_m5_fallback_hitl_gate,
+)
+from src.orchestrator.nodes.m6_audio_pipeline import run_m6_voice_audio_mix
+from src.orchestrator.nodes.m7_mastering import run_m7_editorial_master
+from src.orchestrator.nodes.m8_publish_aar import run_m8_publish_archive_aar
+
+__all__ = [
+    "AudioEnginePort",
+    "AudioMixOutput",
+    "ContinuityQAPort",
+    "EditorialMasteringPort",
+    "GraduationMetricsTracker",
+    "MACRO_STAGE_TASK_MAP",
+    "MAX_NO_CONFLICT_FAILURES_M2",
+    "MAX_REGENERATE_PER_SHOT",
+    "MasteringOutput",
+    "OrchestratorDependencies",
+    "PublishResult",
+    "PublisherPort",
+    "QAEvaluation",
+    "ScreenwriterOutput",
+    "ScreenwriterPort",
+    "ShadowCriticVerdict",
+    "ShowrunnerCriticPort",
+    "StoryboardOutput",
+    "VisualDirectorPort",
+    "apply_spend",
+    "build_default_handover_pack",
+    "evaluate_autonomy_lifecycle",
+    "parse_gate_decision",
+    "pause_for_hitl",
+    "reconcile_m4_unknown_shots",
+    "record_g01",
+    "record_g03",
+    "record_shadow_critic_decision",
+    "register_gate_rejection_and_check_breaker",
+    "route_m5_to_hitl_or_m6",
+    "route_or_halt",
+    "run_m1_initiation",
+    "run_m2_canon_retention",
+    "run_m3_storyboard_keyframes",
+    "run_m4_video_generation",
+    "run_m5_continuity_qa",
+    "run_m5_fallback_hitl_gate",
+    "run_m6_voice_audio_mix",
+    "run_m7_editorial_master",
+    "run_m8_publish_archive_aar",
+]
