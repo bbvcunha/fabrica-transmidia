@@ -79,6 +79,7 @@ class MediaArtifactResult:
     interaction_id: str | None = None
     cost_usd: float = 0.0
     model_id: str = "flow-manual"
+    recorded_in_finops: bool = False
 
 
 class MediaProviderAdapter(ABC):

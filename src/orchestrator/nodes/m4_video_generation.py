@@ -56,6 +56,7 @@ def reconcile_m4_unknown_shots(
                 model_id=reconciled.model_id,
                 shot_id=shot.shot_id,
                 progress_ratio=0.60,
+                already_recorded=reconciled.recorded_in_finops,
             ):
                 return
             env.shots[idx] = shot.model_copy(
@@ -200,6 +201,7 @@ def run_m4_video_generation(
                 model_id=res.model_id,
                 shot_id=shot.shot_id,
                 progress_ratio=0.60,
+                already_recorded=res.recorded_in_finops,
             ):
                 return envelope_to_state(env)
 

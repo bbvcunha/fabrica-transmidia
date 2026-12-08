@@ -179,6 +179,13 @@ class OrchestratorDB:
                     config_fingerprint_json TEXT,
                     created_at TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS processed_webhook_callbacks (
+                    callback_key TEXT PRIMARY KEY,
+                    channel TEXT NOT NULL,
+                    episode_id TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
                 """
             )
 
@@ -312,6 +319,14 @@ class OrchestratorDB:
             (episode_id,),
         ).fetchone()
         return dict(row) if row is not None else None
+
+    def list_episodes(self, *, limit: int = 100) -> list[dict[str, Any]]:
+        """Lista episódios registrados em ordem decrescente de atualização."""
+        rows = self._conn.execute(
+            "SELECT * FROM episodes ORDER BY updated_at DESC, rowid DESC LIMIT ?",
+            (max(1, limit),),
+        ).fetchall()
+        return [dict(r) for r in rows]
 
     def get_recent_hold_rates(self, program_id: str, *, limit: int = 5) -> list[float]:
         """Retorna histórico recente de `3s_Hold_Rate` em ordem cronológica para o Programa."""
@@ -671,3 +686,23 @@ class OrchestratorDB:
                 (episode_id, artifact_class),
             ).fetchall()
         return [dict(r) for r in rows]
+
+    def register_webhook_callback_once(
+        self,
+        callback_key: str,
+        *,
+        channel: str,
+        episode_id: str,
+    ) -> bool:
+        """Registra `callback_key` atomicamente; retorna `False` se já processado (duplicata)."""
+        now = _utc_iso()
+        with self._tx_lock, self._conn:
+            cur = self._conn.execute(
+                """
+                INSERT OR IGNORE INTO processed_webhook_callbacks (
+                    callback_key, channel, episode_id, created_at
+                ) VALUES (?, ?, ?, ?)
+                """,
+                (callback_key, channel, episode_id, now),
+            )
+            return cur.rowcount == 1

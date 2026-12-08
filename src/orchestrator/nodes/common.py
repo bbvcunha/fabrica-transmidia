@@ -22,12 +22,13 @@ from src.domain.governance import (
     ConfigFingerprint,
     ExceptionTicket,
     GateDecisionRecord,
+    ReviewRevisionList,
     TechnicalControlLog,
 )
 from src.domain.handover import CoverFrames, DistributionHandoverPack
 from src.domain.retention import RetentionBlueprint
 from src.finops.engine import MAX_FALLBACK_25D_PER_EPISODE, FinOpsEngine
-from src.notifications.hitl import HITLApprovalRequest, InMemoryNotifier, NotificationChannel
+from src.notifications.hitl import HITLApprovalRequest, NotificationChannel
 from src.orchestrator.db import OrchestratorDB
 from src.orchestrator.state import PipelineEnvelope, PipelineState, ShadowCriticRecord, ShotState
 from src.providers.base import MediaProviderAdapter
@@ -250,19 +251,31 @@ def _default_mastering_engine() -> EditorialMasteringPort:
     return LocalEditorialMasteringEngine()
 
 
+def _default_publisher() -> PublisherPort:
+    from src.engines.instagram_publisher import create_publisher_from_env
+
+    return create_publisher_from_env()
+
+
+def _default_notifier() -> NotificationChannel:
+    from src.notifications import create_composite_notifier_from_env
+
+    return create_composite_notifier_from_env()
+
+
 @dataclass(kw_only=True)
 class OrchestratorDependencies:
     """Conjunto injetável de motores, provedores e portas cognitivas do `Core_DAG_Orchestrator`.
 
     Os agentes cognitivos e motores locais reais (`screenwriter`, `critic`, `visual_director`,
-    `qa_guardian`, `audio_engine`, `mastering_engine`) são instanciados como padrão quando não
-    sobrescritos por fakes/mocks em testes.
+    `qa_guardian`, `audio_engine`, `mastering_engine`, `publisher`, `notifier`) são instanciados
+    como padrão quando não sobrescritos por fakes/mocks em testes.
     """
 
     db: OrchestratorDB
     finops: FinOpsEngine
     media_provider: MediaProviderAdapter
-    publisher: PublisherPort
+    publisher: PublisherPort = field(default_factory=_default_publisher)
     audio_engine: AudioEnginePort = field(default_factory=_default_audio_engine)
     mastering_engine: EditorialMasteringPort = field(default_factory=_default_mastering_engine)
     screenwriter: ScreenwriterPort = field(default_factory=_default_screenwriter)
@@ -270,7 +283,7 @@ class OrchestratorDependencies:
     visual_director: VisualDirectorPort = field(default_factory=_default_visual_director)
     qa_guardian: ContinuityQAPort = field(default_factory=_default_qa_guardian)
     perceptual_filter: PerceptualFilterPort | None = None
-    notifier: NotificationChannel = field(default_factory=InMemoryNotifier)
+    notifier: NotificationChannel = field(default_factory=_default_notifier)
     graduation_tracker: GraduationMetricsTracker = field(
         default_factory=GraduationMetricsTracker
     )
@@ -316,8 +329,56 @@ def apply_spend(
     model_id: str,
     shot_id: str | None = None,
     progress_ratio: float = 0.5,
+    already_recorded: bool = False,
 ) -> bool:
     """Grava gasto se > 0; retorna `False` se bloqueado pelo Hard Stop `G-04` (90%)."""
+    if already_recorded:
+        totals_usd, totals_brl = deps.db.get_episode_spend_totals(env.episode_input.episode_id)
+        tier = deps.finops.tier_for(env.episode_input.media_provider)
+        cap = tier.hard_cap_usd
+        pct = round(totals_usd / cap, 4) if cap > 0 else 0.0
+        earned_val = tier.baseline_usd * max(progress_ratio, 0.01)
+        cpi = round(earned_val / totals_usd, 4) if totals_usd > 0.0 else 1.0
+        env.total_spent_usd = totals_usd
+        env.total_spent_brl = totals_brl
+        env.cpi = cpi
+
+        blocked_90 = pct >= deps.finops.hard_stop_threshold_pct
+        alert_70 = pct >= deps.finops.alert_threshold_pct
+        alert_msg: str | None = None
+        if blocked_90:
+            alert_msg = (
+                f"FINOPS HARD STOP G-04 ({pct:.0%}): US$ {totals_usd:.2f} / US$ {cap:.2f} "
+                f"(R$ {totals_brl:.2f}; CPI={cpi:.2f})."
+            )
+        elif alert_70:
+            alert_msg = (
+                f"FINOPS ALERTA 70% ({pct:.0%}): US$ {totals_usd:.2f} / US$ {cap:.2f} "
+                f"(R$ {totals_brl:.2f}; CPI={cpi:.2f})."
+            )
+        if alert_msg and alert_msg not in env.finops_alerts:
+            env.finops_alerts.append(alert_msg)
+            deps.notifier.send_alert(
+                episode_id=env.episode_input.episode_id,
+                title="FINOPS_G04" if blocked_90 else "FINOPS_70",
+                message=alert_msg,
+                channels=env.autonomy_policy.hitl_notification_channels,
+            )
+        if blocked_90:
+            env.job_status = JobStatus.BLOCKED_FINOPS
+            env.termination_reason = alert_msg
+            if env.autonomy_policy.current_stage is not AutonomyStage.STAGE_1_CALIBRATION_HITL:
+                env.autonomy_policy = env.autonomy_policy.model_copy(
+                    update={"current_stage": AutonomyStage.STAGE_1_CALIBRATION_HITL}
+                )
+            deps.db.update_episode_status(
+                env.episode_input.episode_id,
+                status=JobStatus.BLOCKED_FINOPS,
+                current_stage=env.current_stage,
+            )
+            return False
+        return True
+
     if cost_usd <= 0.0:
         totals_usd, totals_brl = deps.db.get_episode_spend_totals(env.episode_input.episode_id)
         env.total_spent_usd = totals_usd
@@ -409,7 +470,16 @@ def pause_for_hitl(
         "waiting_status": waiting_status.value,
         "summary": summary,
         "shadow_verdict": shadow_verdict.value if shadow_verdict else None,
+        "shadow_rationale": shadow_rationale,
         "review_url": req.review_url,
+        "cpi": env.cpi,
+        "master_video_uri": env.master_video_uri,
+        "retention_blueprint": (
+            env.retention_blueprint.model_dump(mode="json")
+            if env.retention_blueprint is not None
+            else None
+        ),
+        "shots": [s.model_dump(mode="json") for s in env.shots],
         "notification_payloads": {k.value: v for k, v in payloads.items()},
     }
     if extra_interrupt_data:
@@ -421,9 +491,36 @@ def pause_for_hitl(
         status=JobStatus.RUNNING,
         current_stage=macro_stage,
     )
-    if isinstance(resumed_raw, dict):
-        return resumed_raw
-    return {"decision": str(resumed_raw)}
+    resumed_dict: dict[str, Any] = (
+        dict(resumed_raw) if isinstance(resumed_raw, dict) else {"decision": str(resumed_raw)}
+    )
+    raw_g02 = resumed_dict.get("g02_review")
+    if isinstance(raw_g02, dict):
+        g02_obj = ReviewRevisionList.model_validate(raw_g02)
+        env.g02_records.append(g02_obj)
+        if not bool(resumed_dict.get("g02_persisted_in_db", False)):
+            deps.db.append_governance_record(
+                episode_id=env.episode_input.episode_id,
+                artifact_class="G-02",
+                artifact_id=g02_obj.review_id,
+                payload=g02_obj,
+                config_fingerprint=env.config_fingerprint,
+            )
+    if waiting_status is JobStatus.WAITING_HITL and "decision" in resumed_dict:
+        parsed_dec = parse_gate_decision(resumed_dict["decision"])
+        if parsed_dec in {GateDecision.REVISAO_DIRECIONADA, GateDecision.REJEITADO}:
+            approver_id = str(resumed_dict.get("approver") or "#03_EP")
+            task_hint = gate_id.split("/")[0] if "/" in gate_id else macro_stage
+            record_g01(
+                deps,
+                env,
+                gate_id=gate_id,
+                task_id=task_hint,
+                artifacts=[f"{macro_stage}:rev"],
+                decision=parsed_dec,
+                approvers=[approver_id],
+            )
+    return resumed_dict
 
 
 def register_gate_rejection_and_check_breaker(

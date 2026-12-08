@@ -120,6 +120,7 @@ def run_m3_storyboard_keyframes(
                     model_id=kf_res.model_id,
                     shot_id=shot.shot_id,
                     progress_ratio=0.40,
+                    already_recorded=kf_res.recorded_in_finops,
                 ):
                     return envelope_to_state(env)
 

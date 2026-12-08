@@ -262,6 +262,7 @@ def run_m5_continuity_qa(
                     model_id=edit_res.model_id,
                     shot_id=shot.shot_id,
                     progress_ratio=0.72,
+                    already_recorded=edit_res.recorded_in_finops,
                 ):
                     return envelope_to_state(env)
 
@@ -348,6 +349,7 @@ def run_m5_continuity_qa(
                     model_id=regen_res.model_id,
                     shot_id=shot.shot_id,
                     progress_ratio=0.74,
+                    already_recorded=regen_res.recorded_in_finops,
                 ):
                     return envelope_to_state(env)
 

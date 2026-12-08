@@ -243,3 +243,141 @@ class InMemoryNotifier(NotificationChannel):
                 message=f"{title}: {message}",
             )
         )
+
+
+class WebhookAuthError(PermissionError):
+    """Disparada quando o secret/token ou assinatura HMAC do webhook HITL é inválido ou ausente."""
+
+
+class WebhookPayloadError(ValueError):
+    """Disparada quando o corpo do callback/webhook HITL é malformado ou não acionável."""
+
+
+class ParsedHITLCallback(BaseModel):
+    """Decisão estruturada de webhook Telegram/WhatsApp pronta para `Command(resume=...)`."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    channel: HITLChannel
+    episode_id: str = Field(min_length=2)
+    gate_id: str = Field(min_length=2)
+    decision: GateDecision
+    abort: bool = False
+    callback_id: str | None = None
+    sender_id: str | None = None
+    note: str | None = None
+
+    def to_resume_payload(self) -> dict[str, Any]:
+        """Converte o botão clicado no dicionário de `CoreDAGOrchestrator.resume_episode`."""
+        payload: dict[str, Any] = {
+            "decision": self.decision.value,
+            "abort": self.abort,
+            "channel": self.channel.value,
+            "gate_id": self.gate_id,
+            "sender_id": self.sender_id,
+        }
+        if self.note:
+            payload["note"] = self.note
+        return payload
+
+
+def parse_hitl_button_token(raw_token: str) -> tuple[str, str, GateDecision, bool]:
+    """Interpreta `hitl:{episode_id}:{gate_id}:{APPROVE|REVISE|ABORT}` validando cada campo."""
+    cleaned = raw_token.strip()
+    parts = cleaned.split(":")
+    if len(parts) < 4 or parts[0] != "hitl":
+        raise WebhookPayloadError(
+            f"Token de botão HITL inválido: {raw_token!r}. "
+            "Esperado 'hitl:<episode_id>:<gate_id>:<APPROVE|REVISE|ABORT>'."
+        )
+    episode_id = parts[1].strip()
+    action = parts[-1].strip().upper()
+    gate_id = ":".join(parts[2:-1]).strip()
+    if len(episode_id) < 2 or len(gate_id) < 2:
+        raise WebhookPayloadError(f"episode_id ou gate_id inválido em {raw_token!r}.")
+
+    action_map: dict[str, tuple[GateDecision, bool]] = {
+        "APPROVE": (GateDecision.APROVADO, False),
+        "APROVADO": (GateDecision.APROVADO, False),
+        "APROVADO_COM_CORTES": (GateDecision.APROVADO_COM_CORTES, False),
+        "REVISE": (GateDecision.REVISAO_DIRECIONADA, False),
+        "REVISAO_DIRECIONADA": (GateDecision.REVISAO_DIRECIONADA, False),
+        "ABORT": (GateDecision.REJEITADO, True),
+        "REJECT": (GateDecision.REJEITADO, False),
+        "REJEITADO": (GateDecision.REJEITADO, False),
+    }
+    if action not in action_map:
+        raise WebhookPayloadError(f"Ação HITL desconhecida {action!r} em {raw_token!r}.")
+    decision, abort = action_map[action]
+    return episode_id, gate_id, decision, abort
+
+
+class CompositeNotifier(NotificationChannel):
+    """Roteia notificações HITL e alertas para `TelegramNotifier`, `WhatsAppNotifier` e fallback."""
+
+    def __init__(
+        self,
+        *,
+        telegram: NotificationChannel | None = None,
+        whatsapp: NotificationChannel | None = None,
+        fallback: NotificationChannel | None = None,
+    ) -> None:
+        self.telegram = telegram
+        self.whatsapp = whatsapp
+        self.fallback = fallback
+
+    def send_hitl_request(
+        self,
+        request: HITLApprovalRequest,
+        *,
+        channels: list[HITLChannel] | None = None,
+    ) -> dict[HITLChannel, dict[str, Any]]:
+        active_channels = channels or [HITLChannel.TELEGRAM, HITLChannel.WHATSAPP]
+        dispatched: dict[HITLChannel, dict[str, Any]] = {}
+
+        if HITLChannel.TELEGRAM in active_channels and self.telegram is not None:
+            dispatched.update(
+                self.telegram.send_hitl_request(request, channels=[HITLChannel.TELEGRAM])
+            )
+        if HITLChannel.WHATSAPP in active_channels and self.whatsapp is not None:
+            dispatched.update(
+                self.whatsapp.send_hitl_request(request, channels=[HITLChannel.WHATSAPP])
+            )
+
+        if not dispatched and self.fallback is not None:
+            return self.fallback.send_hitl_request(request, channels=active_channels)
+        return dispatched
+
+    def send_alert(
+        self,
+        *,
+        episode_id: str,
+        title: str,
+        message: str,
+        channels: list[HITLChannel] | None = None,
+    ) -> None:
+        active_channels = channels or [HITLChannel.TELEGRAM, HITLChannel.WHATSAPP]
+        sent_any = False
+        if HITLChannel.TELEGRAM in active_channels and self.telegram is not None:
+            self.telegram.send_alert(
+                episode_id=episode_id,
+                title=title,
+                message=message,
+                channels=[HITLChannel.TELEGRAM],
+            )
+            sent_any = True
+        if HITLChannel.WHATSAPP in active_channels and self.whatsapp is not None:
+            self.whatsapp.send_alert(
+                episode_id=episode_id,
+                title=title,
+                message=message,
+                channels=[HITLChannel.WHATSAPP],
+            )
+            sent_any = True
+        if not sent_any and self.fallback is not None:
+            self.fallback.send_alert(
+                episode_id=episode_id,
+                title=title,
+                message=message,
+                channels=active_channels,
+            )
