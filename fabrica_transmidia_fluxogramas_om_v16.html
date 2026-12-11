@@ -1304,7 +1304,7 @@
       { id: 'finops',     emoji: '💰', cat: 'special', name: 'Core_Pipeline_FinOps_Engine (CoQ/EVM)',     match: /finops|coq|evm|cpi|ledger|orçamento|pre-flight/i },
       { id: 'mastering',  emoji: '🎬', cat: 'compute', name: 'Processamento Local (FFmpeg / WhisperX)',   match: /editorial_mastering|ffmpeg|whisperx|heavyjoblimiter|perceptual_filter|dinov2/i },
       { id: 'validator',  emoji: '🧪', cat: 'compute', name: 'Validadores Determinísticos (Pydantic/G-03)', match: /pydantic|g03_checks|media_inspector|pytest|ruff|mypy/i },
-      { id: 'macmini',    emoji: '🖥️', cat: 'infra',   name: 'Mac Mini (bbvc@macmini) + SSH',             match: /mac mini|macmini|ssh|rsync/i },
+      { id: 'macmini',    emoji: '🖥️', cat: 'infra',   name: 'Mac Mini + SSH',             match: /mac mini|macmini|ssh|rsync/i },
       { id: 'github',     emoji: '🐙', cat: 'infra',   name: 'GitHub',                                    match: /github|git tag|bbvcunha/i },
       { id: 'obsidian',   emoji: '💎', cat: 'infra',   name: 'Obsidian',                                  match: /obsidian/i },
       { id: 'docs',       emoji: '📄', cat: 'infra',   name: 'Docs / Especificações (Docs/01–09)',        match: /docs\/0|agents\.md/i },
@@ -1334,7 +1334,7 @@
       const links = [];
 
       if (/F4-2|P-12|week1_probe/i.test(blob)) {
-        tasks.push('Abrir o terminal SSH no Mac Mini (bbvc@macmini) e entrar em ~/fabrica-transmidia.');
+        tasks.push('Abrir o terminal SSH no Mac Mini e entrar em ~/fabrica-transmidia.');
         tasks.push('Colar o prompt de correção no Antigravity para carregar o .env automaticamente, bloquear WAV silencioso e contabilizar apenas actual_cost_usd.');
         tasks.push('Rodar pytest e executar scripts/week1_probe.py --live verificando os 6/6 probes verdes.');
       }
@@ -1354,7 +1354,7 @@
         tasks.push('Aprovar o Storyboard (T-06) ou devolver com ajustes antes de liberar gasto de mídia em M4.');
       }
       if (/M7-3|T-31|HITL M-05/i.test(blob)) {
-        tasks.push('Abrir o link recebido no Telegram/WhatsApp ou acessar http://127.0.0.1:8000 via túnel SSH.');
+        tasks.push('Abrir o link recebido no Telegram/WhatsApp ou acessar http://localhost:8000 via túnel SSH.');
         tasks.push('Assistir ao Master 1080×1920 completo conferindo ritmo, legendas D-43B na área segura e volume (-14 LUFS).');
         tasks.push('Confirmar a declaração is_ai_generated=True e clicar em Aprovar Publicação (T-31) ou Reprovar com motivo.');
       }
@@ -1386,7 +1386,7 @@
       }
 
       if (/127\.0\.0\.1:8000|HITL|T-01|T-04|T-06|T-31|M-05|SSH|Mac Mini/i.test(blob)) {
-        links.push({ label: 'UI HITL M-05 (Local via Túnel SSH)', url: 'http://127.0.0.1:8000', copyOnly: 'ssh -L 8000:127.0.0.1:8000 bbvc@macmini' });
+        links.push({ label: 'UI HITL M-05 (Local via Túnel SSH)', url: 'http://localhost:8000' });
       }
       if (/Flow Web|DROPZONE|flow_dropzone|CANON-PREP/i.test(blob)) {
         links.push({ label: 'Google Flow Web (Gerador Visual)', url: 'https://labs.google/fx/tools/flow' });
@@ -1757,13 +1757,13 @@
             whoApproves: 'Quality Gate Automatizado (pytest + ruff + mypy + AST) + Sponsor',
             access: 'Execução exclusiva no Mac Mini; notebook permanece 100% limpo.',
             uses: 'uv, FastAPI, SQLite WAL, LangGraph, google-genai, WhisperX, FFmpeg, pytest (119 passed)',
-            whereRuns: 'Mac Mini (bbvc@macmini) → GitHub (tag v0.1.0-mvp, commit e504b1f)',
+            whereRuns: 'Mac Mini → GitHub (tag v0.1.0-mvp, commit e504b1f)',
             subtasks: [
               'Sprints 1–2: src/domain/ (Pydantic v2) + src/validators/g03_checks.py',
               'Sprint 3: Core_DAG_Orchestrator (SQLite WAL, WIP<=2) + FinOps Engine',
               'Sprint 4: Modularização nodes/m1..m8 + Agentes IA reais (VLM base64)',
               'Sprint 5: TTS Gemini/ElevenLabs, WhisperX, .ass, ffmpeg_master + HeavyJobLimiter',
-              'Sprint 6: Instagram Resumable + T-32B/D-67 + FastAPI 127.0.0.1 + UI HITL anti-XSS'
+              'Sprint 6: Instagram Resumable + T-32B/D-67 + FastAPI localhost + UI HITL anti-XSS'
             ]
           }),
           N('C-DOC2', 'document', 5, 0, 'v0.1.0-mvp', 'Código Publicado & Auditado', 'commit e504b1f', {
@@ -1772,16 +1772,16 @@
             whoApproves: 'CI Local / Auditoria AST',
             access: 'Repositório privado GitHub bbvcunha/fabrica-transmidia.',
             uses: 'git tag v0.1.0-mvp, pytest, ruff, mypy, AST scanner',
-            whereRuns: 'GitHub + ~/fabrica-transmidia (bbvc@macmini)'
+            whereRuns: 'GitHub + ~/fabrica-transmidia'
           }),
           N('C-F4', 'subprocess', 4, 2, 'FASE 4 • P-12', 'Go-Live Mac Mini & Piloto #1 A/B', '📍 VOCÊ ESTÁ AQUI', {
             cpm: true, here: true, subflowId: 'sub_f4',
             what: 'Fase atual (Marco P-12): corrigir os 3 bugs de scripts/week1_probe.py, executar os 6 testes empíricos live no Mac Mini, congelar canon/livro_01/canon.json e rodar o Piloto #1 A/B (flow_dropzone vs. gemini_api).',
             whoCreates: 'Operador (Bruno) + Antigravity no Mac Mini',
             whoApproves: 'Sponsor (Validação Empírica + Aprovação Piloto #1)',
-            access: 'Acesso via SSH (ssh -L 8000:127.0.0.1:8000 bbvc@macmini); .env com chmod 600; notebook sem artefatos locais.',
+            access: 'Acesso via SSH (túnel SSH até o Mac Mini); .env com chmod 600; notebook sem artefatos locais.',
             uses: 'scripts/week1_probe.py --live, tts.py, gemini_api.py, instagram_publisher.py, rsync --remove-source-files',
-            whereRuns: 'Mac Mini (bbvc@macmini) + Navegador no Notebook via túnel SSH',
+            whereRuns: 'Mac Mini + Navegador no Notebook via túnel SSH',
             subtasks: [
               'Provisionamento Mac Mini + túnel SSH 8000 + .env chmod 600',
               'Diagnóstico dos 3 bugs em scripts/week1_probe.py (--test 4 --live)',
@@ -1797,7 +1797,7 @@
             whoApproves: 'Sponsor (Aprovação de Go-Live)',
             access: 'Relatório de custos USD/BRL + métricas CoQ visíveis somente ao operador.',
             uses: 'Ledger SQLite WAL + media_inspector.py + g03_checks.py',
-            whereRuns: 'Mac Mini (bbvc@macmini) + UI HITL M-05'
+            whereRuns: 'Mac Mini + UI HITL M-05'
           }),
           N('C-F5', 'subprocess', 2, 2, 'FASE 5', 'Graduação HITL → 100% Autônomo', 'Estágios 1→2→3 + Transmídia', {
             cpm: true, subflowId: 'sub_f5',
@@ -1806,7 +1806,7 @@
             whoApproves: 'Sponsor (Hard Locks permanentes preservados)',
             access: 'Projetos filhos acessam D-09 Canon_Package estritamente em modo read-only.',
             uses: 'D-67 Retention_Lessons_Ledger, Meta Insights 24h/72h/7d, EVM (CPI)',
-            whereRuns: 'Mac Mini (bbvc@macmini) + Meta Graph API + Telegram/WhatsApp',
+            whereRuns: 'Mac Mini + Meta Graph API + Telegram/WhatsApp',
             subtasks: [
               'Estágio 1 HITL: aprovação humana em T-04, T-06, T-31 + Shadow Critic',
               'Critério 1→2: 5× 1ª tentativa + Shadow >=90% + 3s_Hold_Rate >=60%',
@@ -1821,16 +1821,16 @@
             whoApproves: 'Automático (disparo imediato) + Alerta Telegram/WhatsApp',
             access: 'Bloqueio sistêmico imutável; reativação exige novo ciclo de calibração.',
             uses: 'AutonomyPolicy + FinOps Engine + D-67',
-            whereRuns: 'Mac Mini (bbvc@macmini)'
+            whereRuns: 'Mac Mini'
           }),
           N('C-INFRA', 'manual', 2, 1, 'PARALELO A', 'Infra Mac Mini & Credenciais', 'Trilho Paralelo (Folga)', {
             cpm: false,
-            what: 'Provisionamento paralelo do Mac Mini headless (bbvc@macmini), túnel SSH 8000, .env chmod 600, uv, FFmpeg, WhisperX e contas Telegram/WhatsApp/Meta — pode rodar em paralelo com Fase 2 e Fase 3.',
+            what: 'Provisionamento paralelo do Mac Mini headless, túnel SSH 8000, .env chmod 600, uv, FFmpeg, WhisperX e contas Telegram/WhatsApp/Meta — pode rodar em paralelo com Fase 2 e Fase 3.',
             whoCreates: 'Operador (Bruno)',
             whoApproves: 'Teste de conectividade SSH & .env',
             access: 'Exclusivo Mac Mini (.env chmod 600); notebook permanece 100% limpo.',
             uses: 'SSH, rsync --remove-source-files, uv, FFmpeg, WhisperX',
-            whereRuns: 'Mac Mini (bbvc@macmini)'
+            whereRuns: 'Mac Mini'
           }),
           N('C-CANON-PREP', 'manual', 3, 1, 'PARALELO B', 'Curadoria Livro 01 & 4 Ativos', 'Trilho Paralelo (Folga)', {
             cpm: false,
@@ -1855,9 +1855,9 @@
             what: 'Operação recorrente (1–2 Reels/semana) em Estágio 3 (gemini_api) com Hard Locks preservados (IP T-01, FinOps 90% G-04, UNKNOWN, pós-Lock Cânone) e expansão transmídia ativa.',
             whoCreates: 'Fábrica Autônoma (7 Agentes + 3 Kernels)',
             whoApproves: 'Governança Contínua D-67 + Hard Locks Humanos',
-            access: 'FastAPI 127.0.0.1:8000, D-09 read-only para projetos filhos.',
+            access: 'FastAPI localhost:8000, D-09 read-only para projetos filhos.',
             uses: 'Stack completo v0.1.0+ no Mac Mini',
-            whereRuns: 'Mac Mini (bbvc@macmini) + Google Cloud/Gemini API + Meta Graph API'
+            whereRuns: 'Mac Mini + Google Cloud/Gemini API + Meta Graph API'
           })
         ],
         edges: [
@@ -1897,9 +1897,9 @@
             what: 'Dispara um novo episódio/Reel na fábrica informando o texto-fonte (D-00A) e o perfil de mídia/orçamento (D-00B: flow_dropzone ou gemini_api).',
             whoCreates: 'Operador / Scheduler',
             whoApproves: 'Core_DAG_Orchestrator (WIP Gate)',
-            access: 'Disparo local via API/UI 127.0.0.1:8000 (túnel SSH).',
+            access: 'Disparo local via API/UI localhost:8000 (túnel SSH).',
             uses: 'FastAPI endpoint + D-00A + D-00B',
-            whereRuns: 'Notebook/Navegador via túnel SSH → Mac Mini (bbvc@macmini)'
+            whereRuns: 'Notebook/Navegador via túnel SSH → Mac Mini'
           }),
           N('O-D00', 'document', 0, 1, 'D-00A / D-00B', 'Livro-Fonte & Perfil de Episódio', 'Entrada Canônica', {
             what: 'D-00A contém o livro/capítulo/história; D-00B seleciona o MediaProviderAdapter (flow_dropzone $2,50 ou gemini_api $14,00) e duração alvo (30–120s).',
@@ -1907,7 +1907,7 @@
             whoApproves: 'Pydantic v2 Schema Validator',
             access: 'Armazenado localmente em ~/fabrica-transmidia.',
             uses: 'src/domain/ schemas Pydantic v2',
-            whereRuns: 'Mac Mini (bbvc@macmini)'
+            whereRuns: 'Mac Mini'
           }),
           N('O-M1', 'subprocess', 1, 0, 'M1', 'Ingestão, IP (#45) & WIP Gate', 'Hard Lock T-01 + WIP<=2', {
             cpm: true, subflowId: 'sub_m1',
@@ -1916,7 +1916,7 @@
             whoApproves: 'Humano (Hard Lock IP T-01) + FinOps Engine',
             access: 'SQLite WAL local; IP de terceiros nunca pode ser automatizado.',
             uses: 'src/orchestrator/nodes/m1.py, db.py (WAL), ConfigFingerprint',
-            whereRuns: 'Mac Mini (bbvc@macmini)',
+            whereRuns: 'Mac Mini',
             subtasks: [
               'Recepção e validação Pydantic de D-00A e D-00B',
               'Lock atômico SQLite WAL (BEGIN IMMEDIATE + RLock, WIP <= 2)',
@@ -1945,7 +1945,7 @@
             whoApproves: 'T-04 HITL (Hard Lock pós-congelamento)',
             access: 'Read-only para M3–M8 e para futuros projetos filhos transmídia.',
             uses: 'canon/livro_01/canon.json + SQLite',
-            whereRuns: 'Mac Mini (bbvc@macmini)'
+            whereRuns: 'Mac Mini'
           }),
           N('O-M3', 'subprocess', 3, 0, 'M3', 'Roteiro Retenção & Pre-Flight', 'D-53B + G-01-R1/R2 + FinOps', {
             cpm: true, subflowId: 'sub_m3',
@@ -1969,7 +1969,7 @@
             whoApproves: 'Bloqueio automático G-04 (desbloqueio só humano)',
             access: 'Hard Lock nunca automatizado.',
             uses: 'src/finops/engine.py + SQLite ledger USD/BRL',
-            whereRuns: 'Mac Mini (bbvc@macmini)'
+            whereRuns: 'Mac Mini'
           }),
           N('O-M4', 'subprocess', 5, 0, 'M4', 'Produção de Mídia Dual & Áudio', 'Dropzone / Gemini / Bridge + TTS', {
             cpm: true, subflowId: 'sub_m4',
@@ -2008,7 +2008,7 @@
             whoApproves: 'g03_checks.py + media_inspector.py (100% determinístico)',
             access: 'Zero shell=True, zero remove_watermark (preserva SynthID/C2PA), semáforo R-05.',
             uses: 'WhisperX, ffmpeg_master.py (escape 2 níveis), HeavyJobLimiter, g03_checks.py',
-            whereRuns: 'Mac Mini (bbvc@macmini — processamento 100% local)',
+            whereRuns: 'Mac Mini (Mac Mini — processamento 100% local)',
             subtasks: [
               'Alinhamento forçado WhisperX + geração de legendas D-43B (.ass + cartão 3–4s)',
               'Semáforo HeavyJobLimiter (max_concurrent_heavy_jobs = 1, R-05)',
@@ -2021,9 +2021,9 @@
             what: 'Monta o pacote D-48B (is_ai_generated: Literal[True]) e aciona revisão humana T-31 na UI HITL M-05 (Estágios 1 e 2) ou liberação automática auditada no Estágio 3.',
             whoCreates: 'Core_DAG_Orchestrator + Notifier (Telegram/WhatsApp)',
             whoApproves: 'Humano em T-31 (Estágios 1–2) ou AutonomyPolicy (Estágio 3)',
-            access: 'UI HITL travada em 127.0.0.1:8000 com escape HTML anti-XSS + deduplicação de callbacks.',
+            access: 'UI HITL travada em localhost:8000 com escape HTML anti-XSS + deduplicação de callbacks.',
             uses: 'FastAPI UI HITL M-05, Telegram/WhatsApp webhooks, D-48B',
-            whereRuns: 'Mac Mini (127.0.0.1:8000) + Navegador via SSH + Telegram/WhatsApp',
+            whereRuns: 'Mac Mini (localhost:8000) + Navegador via SSH + Telegram/WhatsApp',
             subtasks: [
               'Montagem do Handover D-48B com is_ai_generated: Literal[True]',
               'Checagem de AutonomyPolicy (Estágio 1/2 exige T-31; Estágio 3 libera)',
@@ -2038,7 +2038,7 @@
             whoApproves: 'Hard Lock UNKNOWN em timeout + AutonomyPolicy / Circuit Breaker',
             access: 'Tokens Meta isolados em .env (chmod 600); jamais retry cego em media_publish.',
             uses: 'instagram_publisher.py, Meta Graph API, D-67 Retention_Lessons_Ledger, EVM (CPI)',
-            whereRuns: 'Mac Mini (bbvc@macmini) → Meta Graph API',
+            whereRuns: 'Mac Mini → Meta Graph API',
             subtasks: [
               'Resumable Upload Meta Graph API + declaração nativa de IA',
               'Hard Lock UNKNOWN em timeout de media_publish (reconciliação obrigatória)',
@@ -2052,7 +2052,7 @@
             whoApproves: 'AutonomyPolicy + Showrunner_Critic',
             access: 'Lido por M3 em cada novo episódio para otimizar hooks e pacing.',
             uses: 'SQLite WAL + Ledger JSON/DB',
-            whereRuns: 'Mac Mini (bbvc@macmini)'
+            whereRuns: 'Mac Mini'
           }),
           N('O-LOOP', 'connector', 3, 1, 'L-FB', 'Loop D-67 → M3', 'Aprendizado Contínuo', {
             what: 'Conector de retroalimentação: injeta os aprendizados de D-67 (Retention_Lessons_Ledger) e D-09.episode_chain[] no próximo ciclo de roteiro em M3.',
@@ -2060,7 +2060,7 @@
             whoApproves: 'Automático no início de M3',
             access: 'Leitura automática pelo Canon_Screenwriter e Showrunner_Critic.',
             uses: 'D-67 + D-09.episode_chain[]',
-            whereRuns: 'Mac Mini (bbvc@macmini)'
+            whereRuns: 'Mac Mini'
           }),
           N('O-AUD', 'process', 4, 1, 'PARALELO ÁUDIO', 'TTS PT-BR + Foley (#40/#42)', 'Trilho Paralelo (Folga)', {
             cpm: false,
@@ -2087,7 +2087,7 @@
             whoApproves: 'M8 Completo',
             access: 'Registro histórico permanente em SQLite WAL.',
             uses: 'SQLite WAL + D-67 + D-09',
-            whereRuns: 'Mac Mini (bbvc@macmini)'
+            whereRuns: 'Mac Mini'
           })
         ],
         edges: [
@@ -2177,7 +2177,7 @@
           }),
           N('F2-2', 'process', 2, 1, '4 CAMADAS', 'Arquitetura Executável PMBOK® 8', '3 Kernels + 7 Agentes IA', {
             cpm: true, what: 'Define 3 Kernels determinísticos zero-LLM, 7 Agentes Cognitivos IA (incluindo QA isolado), 4 Leaf Nodes, HITL #03, LangGraph M1–M8, SQLite WAL (WIP<=2), HeavyJobLimiter (=1) e FinOps CoQ/EVM.',
-            whoCreates: 'Arquiteto de Software', whoApproves: 'Sponsor', access: 'Docs/09 v2.0.', uses: 'Python 3.11–3.12 (uv), FastAPI 127.0.0.1:8000, LangGraph', whereRuns: 'GitHub Docs/09'
+            whoCreates: 'Arquiteto de Software', whoApproves: 'Sponsor', access: 'Docs/09 v2.0.', uses: 'Python 3.11–3.12 (uv), FastAPI localhost:8000, LangGraph', whereRuns: 'GitHub Docs/09'
           }),
           N('F2-3', 'process', 3, 1, 'DUAL MEDIA', 'MediaProviderAdapter & QA M5', 'Dropzone / Gemini / Bridge', {
             cpm: true, what: 'Especifica seleção por episódio (flow_dropzone $2,50 vs gemini_api $14,00 vs flow_mcp_bridge conta secundária) e cascata QA (DINOv2/CLIP → VLM → Anthropic Tiebreaker → Escada).',
@@ -2214,31 +2214,31 @@
         nodes: [
           N('F3-S', 'terminator', 0, 1, 'INÍCIO F3', 'Start Sprints 1–6', 'Setup uv + Python 3.11', {
             cpm: true, what: 'Inicializa repositório Python >=3.11,<3.13 com uv no Mac Mini.',
-            whoCreates: 'Engenharia / Antigravity', whoApproves: 'Arquiteto', access: 'Exclusivo Mac Mini.', uses: 'uv, pyproject.toml', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Engenharia / Antigravity', whoApproves: 'Arquiteto', access: 'Exclusivo Mac Mini.', uses: 'uv, pyproject.toml', whereRuns: 'Mac Mini'
           }),
           N('F3-1', 'process', 1, 1, 'SPRINTS 1-2', 'Domínio Pydantic v2 & G-03', 'src/domain + g03_checks', {
             cpm: true, what: 'Implementa todos os contratos Pydantic v2 (D-00A/B, D-09, D-53B 7 regras, D-48B, AutonomyPolicy) e validadores determinísticos g03_checks.py.',
-            whoCreates: 'Antigravity / Engenharia', whoApproves: 'pytest + mypy', access: 'src/domain/, src/validators/.', uses: 'Pydantic v2, pytest', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Antigravity / Engenharia', whoApproves: 'pytest + mypy', access: 'src/domain/, src/validators/.', uses: 'Pydantic v2, pytest', whereRuns: 'Mac Mini'
           }),
           N('F3-2', 'process', 2, 1, 'SPRINT 3', 'Orquestrador WAL & FinOps', 'WIP<=2 + CoQ/EVM', {
             cpm: true, what: 'Constrói Core_DAG_Orchestrator em SQLite WAL (db.py com BEGIN IMMEDIATE + RLock para WIP <= 2) e Core_Pipeline_FinOps_Engine (70%/90%, USD/BRL, CoQ, CPI).',
-            whoCreates: 'Antigravity / Engenharia', whoApproves: 'pytest + cold-restart check', access: 'src/orchestrator/, src/finops/.', uses: 'LangGraph, langgraph-checkpoint-sqlite, SQLite WAL', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Antigravity / Engenharia', whoApproves: 'pytest + cold-restart check', access: 'src/orchestrator/, src/finops/.', uses: 'LangGraph, langgraph-checkpoint-sqlite, SQLite WAL', whereRuns: 'Mac Mini'
           }),
           N('F3-3', 'process', 3, 1, 'SPRINT 4', 'Nodes M1–M8 & Agentes IA', 'include_raw + VLM base64', {
             cpm: true, what: 'Modulariza grafo em nodes/m1..m8, implementa os 7 agentes reais (google-genai + anthropic tiebreaker + VLM base64) e cria scripts/week1_probe.py.',
-            whoCreates: 'Antigravity / Engenharia', whoApproves: 'pytest offline', access: 'src/agents/, src/orchestrator/nodes/.', uses: 'google-genai, langchain-google-genai, langchain-anthropic', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Antigravity / Engenharia', whoApproves: 'pytest offline', access: 'src/agents/, src/orchestrator/nodes/.', uses: 'google-genai, langchain-google-genai, langchain-anthropic', whereRuns: 'Mac Mini'
           }),
           N('F3-4', 'process', 4, 1, 'SPRINT 5', 'Motores Audiovisuais & QA', 'TTS + WhisperX + FFmpeg', {
             cpm: true, what: 'Implementa TTS (Gemini PCM→WAV + ElevenLabs), WhisperX forçado, legendas .ass + cartão 3–4s, ffmpeg_master.py (escape 2 níveis + HeavyJobLimiter), media_inspector.py e perceptual_filter.py (DINOv2/CLIP).',
-            whoCreates: 'Antigravity / Engenharia', whoApproves: 'pytest + ruff + mypy', access: 'src/engines/ (zero shell=True, timeout obrigatório).', uses: 'FFmpeg, WhisperX, DINOv2/CLIP, subprocess.run', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Antigravity / Engenharia', whoApproves: 'pytest + ruff + mypy', access: 'src/engines/ (zero shell=True, timeout obrigatório).', uses: 'FFmpeg, WhisperX, DINOv2/CLIP, subprocess.run', whereRuns: 'Mac Mini'
           }),
-          N('F3-5', 'process', 5, 1, 'SPRINT 6', 'Instagram, Notif & UI HITL', 'FastAPI 127.0.0.1:8000', {
+          N('F3-5', 'process', 5, 1, 'SPRINT 6', 'Instagram, Notif & UI HITL', 'FastAPI localhost:8000', {
             cpm: true, what: 'Implementa instagram_publisher.py (Resumable Upload + T-32B/D-67), providers (flow_dropzone, gemini_api, flow_mcp_bridge), Telegram/WhatsApp (handshake GET + deduplicação) e UI HITL M-05 anti-XSS.',
-            whoCreates: 'Antigravity / Engenharia', whoApproves: 'Sponsor + Quality Gate', access: 'FastAPI travado em 127.0.0.1:8000.', uses: 'FastAPI, BackgroundTasks, Meta Graph API, Telegram/WhatsApp', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Antigravity / Engenharia', whoApproves: 'Sponsor + Quality Gate', access: 'FastAPI travado em localhost:8000.', uses: 'FastAPI, BackgroundTasks, Meta Graph API, Telegram/WhatsApp', whereRuns: 'Mac Mini'
           }),
           N('F3-DEC', 'decision', 6, 1, 'QUALITY GATE', '119 Testes + 0 Erros + AST?', 'Ruff/Mypy/AST OK?', {
             cpm: true, what: 'Verifica 119 passed (pytest offline), ruff 0 erros, mypy 0 erros em 78 arquivos e varredura AST com 0 placeholders e 0 shell=True.',
-            whoCreates: 'Runner de QA Local', whoApproves: 'Arquiteto / Sponsor', access: 'Bloqueia tag de release se falhar.', uses: 'pytest, ruff, mypy, AST audit script', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Runner de QA Local', whoApproves: 'Arquiteto / Sponsor', access: 'Bloqueia tag de release se falhar.', uses: 'pytest, ruff, mypy, AST audit script', whereRuns: 'Mac Mini'
           }),
           N('F3-DOC', 'document', 7, 1, 'TAG v0.1.0', 'Release v0.1.0-mvp', 'commit e504b1f', {
             cpm: true, what: 'Tag oficial publicada em bbvcunha/fabrica-transmidia pronta para Go-Live.',
@@ -2246,7 +2246,7 @@
           }),
           N('F3-E', 'terminator', 8, 1, 'FIM F3', 'Avança para Fase 4 (P-12)', 'Saída F3', {
             cpm: true, what: 'Entrega o software MVP pronto para validação live no Mac Mini.',
-            whoCreates: 'Engenharia', whoApproves: 'Sponsor', access: 'Mac Mini.', uses: 'v0.1.0-mvp', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Engenharia', whoApproves: 'Sponsor', access: 'Mac Mini.', uses: 'v0.1.0-mvp', whereRuns: 'Mac Mini'
           })
         ],
         edges: [
@@ -2268,26 +2268,26 @@
         subtitle: 'Correção dos 3 bugs de week1_probe.py → 6 Probes Live → canon.json → Piloto #1 A/B',
         colGap: 340, rowGap: 195,
         nodes: [
-          N('F4-S', 'terminator', 0, 1, 'INÍCIO F4', 'Start Go-Live (Mac Mini)', 'Infra bbvc@macmini', {
+          N('F4-S', 'terminator', 0, 1, 'INÍCIO F4', 'Start Go-Live (Mac Mini)', 'Infra Mac Mini', {
             cpm: true, what: 'Inicia a operação live exclusivamente no Mac Mini com notebook 100% limpo.',
-            whoCreates: 'Operador (Bruno)', whoApproves: 'Operador', access: 'SSH túnel 8000:127.0.0.1:8000; .env chmod 600.', uses: 'ssh -L 8000:127.0.0.1:8000 bbvc@macmini, rsync --remove-source-files', whereRuns: 'Mac Mini (bbvc@macmini) + Notebook'
+            whoCreates: 'Operador (Bruno)', whoApproves: 'Operador', access: 'SSH túnel 8000:localhost:8000; .env chmod 600.', uses: 'túnel SSH até o Mac Mini, rsync --remove-source-files', whereRuns: 'Mac Mini + Notebook'
           }),
           N('F4-1', 'process', 1, 1, 'DIAGNÓSTICO', 'Probe --test 4 --live (3 Bugs)', 'Achados Sprint 4B', {
             cpm: true, what: 'Diagnóstico concluído: (1) retornou BLOCKED_MISSING_CREDENTIALS sem carregar .env e gravou 2 WAVs silenciosos (16044B, -91.0 dB); (2) somou estimated_cost_usd ($0.15) em total_spent_usd com actual_cost_usd=0.0; (3) não chamava os motores reais S5/S6 (tts.py, gemini_api.py, instagram_publisher.py).',
-            whoCreates: 'Execução week1_probe.py + Auditoria Arquiteto', whoApproves: 'Operador (Prompt de Fix pronto)', access: 'Logs locais em ~/fabrica-transmidia.', uses: 'scripts/week1_probe.py --test 4 --live', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Execução week1_probe.py + Auditoria Arquiteto', whoApproves: 'Operador (Prompt de Fix pronto)', access: 'Logs locais em ~/fabrica-transmidia.', uses: 'scripts/week1_probe.py --test 4 --live', whereRuns: 'Mac Mini'
           }),
           N('F4-2', 'manual', 2, 1, '📍 P-12 ATUAL', 'Aplicar Fix week1_probe.py', 'VOCÊ ESTÁ AQUI', {
             cpm: true, here: true,
             what: 'PASSO IMEDIATO ATUAL: Enviar o prompt de correção ao Antigravity no Mac Mini para carregar .env automaticamente, não gravar WAV silencioso em falha, contabilizar apenas actual_cost_usd e plugar os motores reais das Sprints 5–6.',
-            whoCreates: 'Operador (Bruno) → Antigravity', whoApproves: 'Operador + pytest', access: 'Edição controlada em ~/fabrica-transmidia/scripts/week1_probe.py.', uses: 'Antigravity + python-dotenv + tts.py + gemini_api.py + instagram_publisher.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Operador (Bruno) → Antigravity', whoApproves: 'Operador + pytest', access: 'Edição controlada em ~/fabrica-transmidia/scripts/week1_probe.py.', uses: 'Antigravity + python-dotenv + tts.py + gemini_api.py + instagram_publisher.py', whereRuns: 'Mac Mini'
           }),
           N('F4-3', 'process', 3, 1, '6 PROBES', 'Rodar 6 Testes Empíricos Live', 'week1_probe.py --live', {
             cpm: true, what: 'Executa os 6 testes empíricos ponta a ponta com credenciais reais (LLM, TTS, geração de mídia, WhisperX/FFmpeg, QA VLM e integração Meta/Notificações).',
-            whoCreates: 'scripts/week1_probe.py --live', whoApproves: 'Validadores automáticos + Operador', access: 'Credenciais isoladas em .env (chmod 600).', uses: 'Google Cloud/Gemini API, ElevenLabs/TTS, Meta Graph API, Telegram/WhatsApp', whereRuns: 'Mac Mini (bbvc@macmini) + APIs Externas'
+            whoCreates: 'scripts/week1_probe.py --live', whoApproves: 'Validadores automáticos + Operador', access: 'Credenciais isoladas em .env (chmod 600).', uses: 'Google Cloud/Gemini API, ElevenLabs/TTS, Meta Graph API, Telegram/WhatsApp', whereRuns: 'Mac Mini + APIs Externas'
           }),
           N('F4-DEC', 'decision', 4, 1, 'GATE PROBE', '6/6 Probes Empíricos Verdes?', 'Zero WAV silencioso?', {
             cpm: true, what: 'Confirma áudio real (> -91 dB), contabilidade exata de actual_cost_usd e resposta limpa de todos os motores reais.',
-            whoCreates: 'week1_probe.py', whoApproves: 'Operador', access: 'Relatório local de probe.', uses: 'media_inspector.py + FinOps ledger', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'week1_probe.py', whoApproves: 'Operador', access: 'Relatório local de probe.', uses: 'media_inspector.py + FinOps ledger', whereRuns: 'Mac Mini'
           }),
           N('F4-4', 'manual', 5, 1, 'CANON LOCK', 'Congelar canon/livro_01/canon.json', '4 Ativos Canônicos', {
             cpm: true, what: 'Aprova e congela os 4 ativos canônicos do Livro 01 (DUPLA_Height_Sheet, Set_Plates, Prop_Kit+Hero_Dish, Hands_Sheet) em modo read-only.',
@@ -2299,11 +2299,11 @@
           }),
           N('F4-DOC', 'document', 6, 2, 'RELATÓRIO A/B', 'Dossiê Piloto #1 + canon.json', 'Decisão de Escala', {
             what: 'Consolida custos reais USD/BRL, scores VLM M5, métricas G-03-R3/R4 e retenção 24h/72h/7d do Piloto #1.',
-            whoCreates: 'FinOps Engine + T-32B', whoApproves: 'Sponsor', access: 'SQLite WAL + D-67.', uses: 'D-67 Retention_Lessons_Ledger', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'FinOps Engine + T-32B', whoApproves: 'Sponsor', access: 'SQLite WAL + D-67.', uses: 'D-67 Retention_Lessons_Ledger', whereRuns: 'Mac Mini'
           }),
           N('F4-E', 'terminator', 7, 1, 'FIM F4', 'Avança para Fase 5 (Graduação)', 'Go-Live Concluído', {
             cpm: true, what: 'Marca a transição oficial do piloto para operação recorrente monitorada.',
-            whoCreates: 'Sponsor', whoApproves: 'Sponsor', access: 'AutonomyPolicy Estágio 1.', uses: 'D-67 + canon.json', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Sponsor', whoApproves: 'Sponsor', access: 'AutonomyPolicy Estágio 1.', uses: 'D-67 + canon.json', whereRuns: 'Mac Mini'
           })
         ],
         edges: [
@@ -2327,15 +2327,15 @@
         nodes: [
           N('F5-S', 'terminator', 0, 1, 'INÍCIO F5', 'Entrada Estágio 1 HITL', 'Calibração Inicial', {
             cpm: true, what: 'Operação inicia em Estágio 1 HITL com supervisão humana obrigatória em T-04, T-06 e T-31.',
-            whoCreates: 'AutonomyPolicy', whoApproves: 'Sponsor', access: 'Telegram/WhatsApp + UI HITL M-05.', uses: 'AutonomyPolicy Pydantic', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'AutonomyPolicy', whoApproves: 'Sponsor', access: 'Telegram/WhatsApp + UI HITL M-05.', uses: 'AutonomyPolicy Pydantic', whereRuns: 'Mac Mini'
           }),
           N('F5-1', 'manual', 1, 1, 'ESTÁGIO 1', 'Operação HITL + Shadow Critic', 'T-04, T-06, T-31', {
             cpm: true, what: 'Humano aprova Cânone (T-04), Storyboard (T-06) e Master Final (T-31) enquanto o Shadow Critic pontua decisões em paralelo para medir alinhamento.',
-            whoCreates: 'Fábrica + Shadow Critic', whoApproves: 'Humano (#03 HITL)', access: 'Notificações Telegram/WhatsApp + UI 127.0.0.1:8000.', uses: 'UI HITL M-05 + Shadow Critic', whereRuns: 'Mac Mini + Telegram/WhatsApp'
+            whoCreates: 'Fábrica + Shadow Critic', whoApproves: 'Humano (#03 HITL)', access: 'Notificações Telegram/WhatsApp + UI localhost:8000.', uses: 'UI HITL M-05 + Shadow Critic', whereRuns: 'Mac Mini + Telegram/WhatsApp'
           }),
           N('F5-DEC1', 'decision', 2, 1, 'CRITÉRIO 1→2', '5× 1ª Tent. + Shadow>=90% + 3s>=60%?', 'Graduar p/ Estágio 2?', {
             cpm: true, what: 'Exige 5 episódios seguidos aprovados de 1ª tentativa, concordância >=90% do Shadow Critic e 3s_Hold_Rate >=60% no Instagram.',
-            whoCreates: 'AutonomyPolicy Engine', whoApproves: 'Automático + Confirmação Sponsor', access: 'Métricas auditadas em D-67.', uses: 'D-67 + Meta Insights 24h/72h/7d', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'AutonomyPolicy Engine', whoApproves: 'Automático + Confirmação Sponsor', access: 'Métricas auditadas em D-67.', uses: 'D-67 + Meta Insights 24h/72h/7d', whereRuns: 'Mac Mini'
           }),
           N('F5-2', 'manual', 3, 1, 'ESTÁGIO 2', 'Operação Semi-Autônoma', 'Humano só em T-31', {
             cpm: true, what: 'Automatiza T-04 e T-06 dentro do cânone congelado; mantém aprovação humana obrigatória apenas no portão final T-31 antes da publicação.',
@@ -2343,7 +2343,7 @@
           }),
           N('F5-DEC2', 'decision', 4, 1, 'CRITÉRIO 2→3', '5× T-31 OK + 0 Fugas QC?', 'Graduar p/ Estágio 3?', {
             cpm: true, what: 'Exige 5 aprovações consecutivas em T-31 sem nenhuma fuga de QC (G-03-R3/R4 ou continuidade visual).',
-            whoCreates: 'AutonomyPolicy Engine', whoApproves: 'Sponsor (Ativação Estágio 3)', access: 'Auditoria D-67.', uses: 'D-67 + Continuity_QA_Guardian logs', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'AutonomyPolicy Engine', whoApproves: 'Sponsor (Ativação Estágio 3)', access: 'Auditoria D-67.', uses: 'D-67 + Continuity_QA_Guardian logs', whereRuns: 'Mac Mini'
           }),
           N('F5-3', 'process', 5, 1, 'ESTÁGIO 3', 'Produção 100% Autônoma', 'gemini_api + Hard Locks', {
             cpm: true, what: 'Execução autônoma ponta a ponta usando gemini_api (M1→M8), preservando rigorosamente os 4 Hard Locks humanos nunca automatizados.',
@@ -2351,7 +2351,7 @@
           }),
           N('F5-CB-DEC', 'decision', 5, 2, 'CIRCUIT BREAKER', '2× <45% 3s / 90% FinOps / 3× Gate?', 'Disparar Rollback?', {
             what: 'Monitora continuamente: 2× retenção 3s < 45%, 90% do orçamento FinOps ou 3× reprovação no mesmo portão.',
-            whoCreates: 'Core_Pipeline_FinOps_Engine + T-32B', whoApproves: 'Automático (Rollback imediato)', access: 'Força retorno imediato ao Estágio 1 HITL + alerta Telegram/WhatsApp.', uses: 'AutonomyPolicy + D-67', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_Pipeline_FinOps_Engine + T-32B', whoApproves: 'Automático (Rollback imediato)', access: 'Força retorno imediato ao Estágio 1 HITL + alerta Telegram/WhatsApp.', uses: 'AutonomyPolicy + D-67', whereRuns: 'Mac Mini'
           }),
           N('F5-4', 'process', 6, 1, 'TRANSMÍDIA', 'Expansão Projetos Filhos', 'D-09 Read-Only', {
             cpm: true, what: 'Reutiliza o mesmo Canon_Package (D-09) em modo read-only para PROFILE_AUDIOBOOK_5D_ASMR, PROFILE_HQ_WEBTOON e PROFILE_LONGFORM_CINEMA.',
@@ -2386,19 +2386,19 @@
         nodes: [
           N('M1-S', 'terminator', 0, 1, 'INÍCIO M1', 'Recepção D-00A + D-00B', 'Entrada M1', {
             cpm: true, what: 'Recebe o livro/capítulo (D-00A) e a configuração do episódio (D-00B: provider, duração 30–120s, modo SERIAL_CLIFFHANGER ou SEAMLESS_LOOP).',
-            whoCreates: 'Operador / API FastAPI', whoApproves: 'Pydantic v2', access: 'Local 127.0.0.1:8000.', uses: 'src/domain/ + src/orchestrator/nodes/m1.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Operador / API FastAPI', whoApproves: 'Pydantic v2', access: 'Local localhost:8000.', uses: 'src/domain/ + src/orchestrator/nodes/m1.py', whereRuns: 'Mac Mini'
           }),
           N('M1-1', 'process', 1, 1, 'WIP LOCK', 'Reserva Atômica WIP <= 2', 'BEGIN IMMEDIATE + RLock', {
             cpm: true, what: 'Adquire transação exclusiva SQLite WAL (BEGIN IMMEDIATE) combinada com threading.RLock para garantir no máximo 2 episódios simultâneos na fábrica.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'db.py (Determinístico)', access: 'Escrita exclusiva na tabela de runs SQLite WAL.', uses: 'src/orchestrator/db.py (SQLite WAL)', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'db.py (Determinístico)', access: 'Escrita exclusiva na tabela de runs SQLite WAL.', uses: 'src/orchestrator/db.py (SQLite WAL)', whereRuns: 'Mac Mini'
           }),
           N('M1-DEC1', 'decision', 2, 1, 'WIP <= 2?', 'Há Slot Livre no Pipeline?', 'Limite Concorrência', {
             cpm: true, what: 'Se já existem 2 episódios ativos, enfileira a execução sem consumir recursos de API ou GPU/CPU.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Fila interna SQLite.', uses: 'db.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Fila interna SQLite.', uses: 'db.py', whereRuns: 'Mac Mini'
           }),
           N('M1-WAIT', 'connector', 2, 2, 'FILA', 'Aguarda Slot WIP', 'Retry Controlado', {
             what: 'Episódio permanece em estado QUEUED até que um run ativo chegue a M8 ou seja cancelado.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'SQLite WAL.', uses: 'db.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'SQLite WAL.', uses: 'db.py', whereRuns: 'Mac Mini'
           }),
           N('M1-2', 'manual', 3, 1, 'HARD LOCK T-01', 'Auditoria IP & FinOps Fase 0 (#45)', 'Nunca Automatizado', {
             cpm: true, what: 'Portão Fase 0 #45: verifica direitos autorais/IP de terceiros (T-01) e confirma teto orçamentário do episódio ($2,50 dropzone ou $14,00 gemini_api).',
@@ -2406,19 +2406,19 @@
           }),
           N('M1-DEC2', 'decision', 4, 1, 'GATE #45', 'IP Liberado & Budget OK?', 'Autoriza Início?', {
             cpm: true, what: 'Bloqueia imediatamente qualquer obra com risco de IP ou sem saldo no teto mensal/episódio.',
-            whoCreates: 'Portão #45', whoApproves: 'Humano / G-04', access: 'Bloqueio duro.', uses: 'FinOps Engine', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Portão #45', whoApproves: 'Humano / G-04', access: 'Bloqueio duro.', uses: 'FinOps Engine', whereRuns: 'Mac Mini'
           }),
           N('M1-3', 'process', 5, 1, 'REGISTROS', 'Gerar Fingerprint, D-01B & G-06', 'Governança PMBOK® 8', {
             cpm: true, what: 'Calcula ConfigFingerprint (hash determinístico de modelos/parâmetros) e instancia D-01B (Assumption Log) e G-06 (Risk Register).',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Persistido no checkpoint LangGraph + SQLite.', uses: 'ConfigFingerprint, D-01B, G-06', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Persistido no checkpoint LangGraph + SQLite.', uses: 'ConfigFingerprint, D-01B, G-06', whereRuns: 'Mac Mini'
           }),
           N('M1-DOC', 'document', 6, 1, 'D-01B / G-06', 'Run Inicializado & Auditado', 'Pronto para M2', {
             cpm: true, what: 'Pacote de governança inicial pronto para guiar M2–M8 com rastreabilidade total.',
-            whoCreates: 'M1', whoApproves: 'M1 Gate', access: 'SQLite WAL.', uses: 'langgraph-checkpoint-sqlite', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'M1', whoApproves: 'M1 Gate', access: 'SQLite WAL.', uses: 'langgraph-checkpoint-sqlite', whereRuns: 'Mac Mini'
           }),
           N('M1-E', 'terminator', 7, 1, 'FIM M1', 'Segue para M2 (Cânone)', 'Saída M1', {
             cpm: true, what: 'Transiciona estado do grafo LangGraph para o Macro-Estágio M2.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'Checkpoint SQLite.', uses: 'nodes/m2.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'Checkpoint SQLite.', uses: 'nodes/m2.py', whereRuns: 'Mac Mini'
           })
         ],
         edges: [
@@ -2442,7 +2442,7 @@
         nodes: [
           N('M2-S', 'terminator', 0, 1, 'INÍCIO M2', 'Entrada M2 (Cânone)', 'Verifica D-09 Existente', {
             cpm: true, what: 'Verifica se o livro já possui D-09 congelado (canon.json); caso já exista, entra em modo read-only direto para M3.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Leitura canon/livro_XX/canon.json.', uses: 'nodes/m2.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Leitura canon/livro_XX/canon.json.', uses: 'nodes/m2.py', whereRuns: 'Mac Mini'
           }),
           N('M2-1', 'process', 1, 1, 'BÍBLIA', 'Extração Bíblia & Design Visual', 'Screenwriter + Visual Dir.', {
             cpm: true, what: 'Canon_Screenwriter, Visual_Director e 3D_Technical_Architect extraem aparência, paleta, proporções de altura, cenários e objetos-chave a partir de D-00A.',
@@ -2454,23 +2454,23 @@
           }),
           N('M2-3', 'decision', 3, 1, 'REGRA FOTO', 'is_real_person_photo == False?', 'Validação Dura Pydantic', {
             cpm: true, what: 'Validação determinística zero-LLM: rejeita qualquer ativo que utilize foto de pessoa real (is_real_person_photo: Literal[False]).',
-            whoCreates: 'Validador Pydantic v2', whoApproves: 'Determinístico (Zero-LLM)', access: 'Schema rígido em src/domain/.', uses: 'Pydantic v2 Literal[False]', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Validador Pydantic v2', whoApproves: 'Determinístico (Zero-LLM)', access: 'Schema rígido em src/domain/.', uses: 'Pydantic v2 Literal[False]', whereRuns: 'Mac Mini'
           }),
           N('M2-4', 'manual', 4, 1, 'T-04 HITL', 'Aprovação de Cânone (T-04)', 'Estágio 1 HITL', {
             cpm: true, what: 'No Estágio 1 HITL, o humano revisa visualmente os 4 ativos canônicos via UI M-05 / Telegram antes do congelamento definitivo.',
-            whoCreates: 'UI HITL M-05 + Notifier', whoApproves: 'Humano (#03) no Estágio 1', access: 'FastAPI 127.0.0.1:8000 via túnel SSH.', uses: 'UI HITL M-05 + Telegram/WhatsApp', whereRuns: 'Mac Mini + Navegador via SSH'
+            whoCreates: 'UI HITL M-05 + Notifier', whoApproves: 'Humano (#03) no Estágio 1', access: 'FastAPI localhost:8000 via túnel SSH.', uses: 'UI HITL M-05 + Telegram/WhatsApp', whereRuns: 'Mac Mini + Navegador via SSH'
           }),
           N('M2-DEC', 'decision', 5, 1, 'CANON LOCK?', '4 Ativos Aprovados em T-04?', 'Congelar D-09?', {
             cpm: true, what: 'Se reprovado, retorna à geração dos ativos com notas do diretor; se aprovado, aciona Hard Lock de congelamento.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Humano T-04', access: 'Hard Lock pós-congelamento.', uses: 'nodes/m2.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Humano T-04', access: 'Hard Lock pós-congelamento.', uses: 'nodes/m2.py', whereRuns: 'Mac Mini'
           }),
           N('M2-DOC', 'document', 6, 1, 'D-09 LOCK', 'Canon_Package Read-Only', 'canon.json + 4 Sheets', {
             cpm: true, what: 'Grava D-09 congelado (canon.json). Alteração pós-Lock é Hard Lock humano; projetos filhos transmídia consomem em modo read-only.',
-            whoCreates: 'M2', whoApproves: 'T-04 Lock', access: 'Read-only para M3–M8 e projetos filhos.', uses: 'canon/livro_01/canon.json', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'M2', whoApproves: 'T-04 Lock', access: 'Read-only para M3–M8 e projetos filhos.', uses: 'canon/livro_01/canon.json', whereRuns: 'Mac Mini'
           }),
           N('M2-E', 'terminator', 7, 1, 'FIM M2', 'Segue para M3 (Roteiro)', 'Saída M2', {
             cpm: true, what: 'Passa D-09 (read-only) para o Macro-Estágio M3.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'SQLite checkpoint.', uses: 'nodes/m3.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'SQLite checkpoint.', uses: 'nodes/m3.py', whereRuns: 'Mac Mini'
           })
         ],
         edges: [
@@ -2494,7 +2494,7 @@
         nodes: [
           N('M3-S', 'terminator', 0, 1, 'INÍCIO M3', 'Entrada M3 (Roteiro)', 'Lê D-09 + D-67', {
             cpm: true, what: 'Carrega D-09 (read-only), D-09.episode_chain[] (Macro-Tensão anterior) e D-67 (Retention_Lessons_Ledger).',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Leitura D-09 e D-67.', uses: 'nodes/m3.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Leitura D-09 e D-67.', uses: 'nodes/m3.py', whereRuns: 'Mac Mini'
           }),
           N('M3-1', 'process', 1, 1, 'D-53B', 'Roteiro MrBeast + Veritasium', '6 Componentes + Fech. Duplo', {
             cpm: true, what: 'Canon_Screenwriter redige HOOK (0–3s sem saudações), PROMESSA, PROGRESSAO, REHOOK[] (1/2/3 conforme duração), PAYOFF (fecha 100% da Micro-Promessa) e CONTINUIDADE (1 Macro-Tensão nos últimos 2–3s).',
@@ -2502,7 +2502,7 @@
           }),
           N('M3-2', 'decision', 2, 1, '7 REGRAS', '7 Regras Duras Zero-LLM OK?', 'Pydantic v2 D-53B', {
             cpm: true, what: 'Validação determinística instantânea das 7 regras duras de retenção (sem saudações no Hook, contagem exata de Rehooks por duração, Fechamento Duplo presente, limites de tempo).',
-            whoCreates: 'Pydantic v2 Validator', whoApproves: 'Determinístico ($0)', access: 'src/domain/.', uses: 'Pydantic v2', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Pydantic v2 Validator', whoApproves: 'Determinístico ($0)', access: 'src/domain/.', uses: 'Pydantic v2', whereRuns: 'Mac Mini'
           }),
           N('M3-3', 'process', 3, 1, 'G-01-R1/R2', 'Revisão Showrunner_Critic', 'Pacing<=4s • Mute-Test', {
             cpm: true, what: 'Audita G-01-R1 (Hook e Fechamento Duplo) e G-01-R2 (Pacing <= 4s por plano, Frame 0 ativo, Mute-Test compreensível sem som, estratégia Keyframe-First).',
@@ -2510,23 +2510,23 @@
           }),
           N('M3-4', 'manual', 4, 1, 'T-06 HITL', 'Aprovação Storyboard (T-06)', 'Estágio 1 HITL', {
             cpm: true, what: 'No Estágio 1 HITL, o operador revisa roteiro, decupagem e prompts de keyframes via UI HITL M-05 / Telegram antes de gastar mídia em M4.',
-            whoCreates: 'UI HITL M-05 + Notifier', whoApproves: 'Humano (#03) no Estágio 1', access: 'FastAPI 127.0.0.1:8000 via túnel SSH.', uses: 'UI HITL M-05 + Telegram/WhatsApp', whereRuns: 'Mac Mini + Navegador via SSH'
+            whoCreates: 'UI HITL M-05 + Notifier', whoApproves: 'Humano (#03) no Estágio 1', access: 'FastAPI localhost:8000 via túnel SSH.', uses: 'UI HITL M-05 + Telegram/WhatsApp', whereRuns: 'Mac Mini + Navegador via SSH'
           }),
           N('M3-5', 'process', 5, 1, 'PRE-FLIGHT', 'Pre-Flight Cost Gate (FinOps)', 'Triângulo Invertido', {
             cpm: true, what: 'Core_Pipeline_FinOps_Engine calcula custo projetado (USD/BRL) de todos os planos + margens de retrabalho contra o teto do provider ($2,50 dropzone / $14,00 gemini_api).',
-            whoCreates: 'Core_Pipeline_FinOps_Engine', whoApproves: 'Determinístico (70% alerta / 90% bloqueio)', access: 'Hard Lock G-04 em 90% nunca automatizado.', uses: 'src/finops/engine.py + SQLite ledger', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_Pipeline_FinOps_Engine', whoApproves: 'Determinístico (70% alerta / 90% bloqueio)', access: 'Hard Lock G-04 em 90% nunca automatizado.', uses: 'src/finops/engine.py + SQLite ledger', whereRuns: 'Mac Mini'
           }),
           N('M3-DEC', 'decision', 6, 1, 'GATE G-04', 'Custo < 90% & T-06 Aprovado?', 'Autoriza Mídia M4?', {
             cpm: true, what: 'Se >= 70% emite alerta; se >= 90% dispara Hard Lock G-04 e trava execução até redução de escopo ou aprovação humana.',
-            whoCreates: 'FinOps Engine', whoApproves: 'Hard Lock G-04', access: 'Bloqueio duro no grafo LangGraph.', uses: 'src/finops/engine.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'FinOps Engine', whoApproves: 'Hard Lock G-04', access: 'Bloqueio duro no grafo LangGraph.', uses: 'src/finops/engine.py', whereRuns: 'Mac Mini'
           }),
           N('M3-DOC', 'document', 7, 1, 'D-53B + SHOT', 'Roteiro & Orçamento Travados', 'Pronto p/ M4', {
             cpm: true, what: 'Roteiro D-53B aprovado, shotlist Keyframe-First e reserva orçamentária gravados.',
-            whoCreates: 'M3', whoApproves: 'G-01 + G-04', access: 'SQLite checkpoint.', uses: 'D-53B + Ledger', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'M3', whoApproves: 'G-01 + G-04', access: 'SQLite checkpoint.', uses: 'D-53B + Ledger', whereRuns: 'Mac Mini'
           }),
           N('M3-E', 'terminator', 8, 1, 'FIM M3', 'Segue para M4 (Produção)', 'Saída M3', {
             cpm: true, what: 'Libera geração de mídia e áudio no Macro-Estágio M4.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'SQLite WAL.', uses: 'nodes/m4.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'SQLite WAL.', uses: 'nodes/m4.py', whereRuns: 'Mac Mini'
           })
         ],
         edges: [
@@ -2551,11 +2551,11 @@
         nodes: [
           N('M4-S', 'terminator', 0, 1, 'INÍCIO M4', 'Entrada M4 (Produção)', 'Shotlist + D-09', {
             cpm: true, what: 'Recebe shotlist Keyframe-First e ativos D-09 para produzir vídeo e áudio em trilhos coordenados.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Leitura D-09 read-only.', uses: 'nodes/m4.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Leitura D-09 read-only.', uses: 'nodes/m4.py', whereRuns: 'Mac Mini'
           }),
           N('M4-DEC1', 'decision', 1, 1, 'PROVIDER?', 'Qual MediaProvider em D-00B?', 'Estratégia Dual', {
             cpm: true, what: 'Roteia a geração visual conforme escolha do episódio: flow_dropzone (padrão piloto), gemini_api (autônomo) ou flow_mcp_bridge (opcional isolado).',
-            whoCreates: 'MediaProviderAdapter', whoApproves: 'Configuração D-00B', access: 'Proibido CDP na conta Google principal.', uses: 'src/providers/', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'MediaProviderAdapter', whoApproves: 'Configuração D-00B', access: 'Proibido CDP na conta Google principal.', uses: 'src/providers/', whereRuns: 'Mac Mini'
           }),
           N('M4-A', 'manual', 2, 0, 'DROPZONE', 'flow_dropzone (Piloto $2,50)', 'Upload/Download Manual', {
             what: 'Operador envia prompts/keyframes ao Google Flow Web e deposita os MP4 gerados na pasta dropzone monitorada no Mac Mini. Teto FinOps: US$ 2,50/Reel.',
@@ -2575,7 +2575,7 @@
           }),
           N('M4-DEC2', 'decision', 4, 1, 'TIMEOUT?', 'Timeout / Erro Indeterminado?', 'Estado UNKNOWN?', {
             cpm: true, what: 'Detecta falhas de rede/timeout durante chamadas pagas de geração de mídia.',
-            whoCreates: 'MediaProviderAdapter', whoApproves: 'Hard Lock UNKNOWN', access: 'Jamais faz retry cego em M4 sem reconciliação (evita cobrança dupla).', uses: 'Idempotency key + SQLite state', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'MediaProviderAdapter', whoApproves: 'Hard Lock UNKNOWN', access: 'Jamais faz retry cego em M4 sem reconciliação (evita cobrança dupla).', uses: 'Idempotency key + SQLite state', whereRuns: 'Mac Mini'
           }),
           N('M4-UNK', 'manual', 4, 2, 'UNKNOWN', 'Reconciliação Manual (Hard Lock)', 'Zero Retry Cego', {
             what: 'Hard Lock: pausa o job em estado UNKNOWN e notifica operador para verificar se o provider já gerou/cobrou o ativo antes de retomar.',
@@ -2583,15 +2583,15 @@
           }),
           N('M4-COQ', 'process', 5, 1, 'LEDGER CoQ', 'Registrar Custo FIRST_PASS', 'USD/BRL + actual_cost', {
             cpm: true, what: 'Contabiliza somente actual_cost_usd real no Ledger USD/BRL na categoria CoQ FIRST_PASS e verifica teto 70%/90%.',
-            whoCreates: 'Core_Pipeline_FinOps_Engine', whoApproves: 'Determinístico', access: 'SQLite WAL ledger.', uses: 'src/finops/engine.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_Pipeline_FinOps_Engine', whoApproves: 'Determinístico', access: 'SQLite WAL ledger.', uses: 'src/finops/engine.py', whereRuns: 'Mac Mini'
           }),
           N('M4-DOC', 'document', 6, 1, 'CLIPS + WAV', 'Mídia Bruta & Stems de Áudio', 'Pronto p/ QA M5', {
             cpm: true, what: 'Conjunto de planos MP4 brutos (com SynthID/C2PA preservado) + stems WAV de narração e foley.',
-            whoCreates: 'M4', whoApproves: 'M4 Concluído', access: 'Armazenamento local ~/fabrica-transmidia.', uses: 'Filesystem Mac Mini', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'M4', whoApproves: 'M4 Concluído', access: 'Armazenamento local ~/fabrica-transmidia.', uses: 'Filesystem Mac Mini', whereRuns: 'Mac Mini'
           }),
           N('M4-E', 'terminator', 7, 1, 'FIM M4', 'Segue para M5 (QA Multimodal)', 'Saída M4', {
             cpm: true, what: 'Encaminha todos os planos gerados para auditoria isolada em M5.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'SQLite checkpoint.', uses: 'nodes/m5.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'SQLite checkpoint.', uses: 'nodes/m5.py', whereRuns: 'Mac Mini'
           })
         ],
         edges: [
@@ -2620,11 +2620,11 @@
         nodes: [
           N('M5-S', 'terminator', 0, 1, 'INÍCIO M5', 'Entrada M5 (QA Isolado)', 'Clips + D-09 Refs', {
             cpm: true, what: 'Recebe os clips brutos de M4 e as referências oficiais dos 4 Ativos Canônicos em D-09.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Leitura D-09 read-only.', uses: 'nodes/m5.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Leitura D-09 read-only.', uses: 'nodes/m5.py', whereRuns: 'Mac Mini'
           }),
           N('M5-1', 'process', 1, 1, 'PRÉ-FILTRO', 'Filtro Perceptual Local ($0)', 'DINOv2 / CLIP (Zero ArcFace)', {
             cpm: true, what: 'Executa comparação de similaridade visual local via DINOv2/CLIP (custo US$ 0) para barrar desvios grosseiros sem gastar tokens de VLM. Zero ArcFace.',
-            whoCreates: 'perceptual_filter.py', whoApproves: 'Determinístico Local', access: '100% offline no Mac Mini.', uses: 'src/engines/perceptual_filter.py (DINOv2/CLIP)', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'perceptual_filter.py', whoApproves: 'Determinístico Local', access: '100% offline no Mac Mini.', uses: 'src/engines/perceptual_filter.py (DINOv2/CLIP)', whereRuns: 'Mac Mini'
           }),
           N('M5-2', 'process', 2, 1, 'VLM QA', 'Continuity_QA_Guardian Isolado', 'Base64 • 7 Atributos (0/1/2)', {
             cpm: true, what: 'Agente QA totalmente isolado avalia frames em base64 contra D-09 usando rubrica 0/1/2 em 7 atributos (identidade, altura, mãos, cenário, prop, iluminação, artefatos).',
@@ -2632,7 +2632,7 @@
           }),
           N('M5-DEC1', 'decision', 3, 1, 'CONF < 0.75?', 'Confiança VLM < 0.75?', 'Acionar Tiebreaker?', {
             cpm: true, what: 'Quando o veredito VLM apresenta baixa confiança (< 0.75), escala para um segundo modelo independente (Anthropic).',
-            whoCreates: 'nodes/m5.py', whoApproves: 'Regra Fixa (<0.75)', access: 'Chave Anthropic opcional em .env.', uses: 'QA_TIEBREAKER', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'nodes/m5.py', whoApproves: 'Regra Fixa (<0.75)', access: 'Chave Anthropic opcional em .env.', uses: 'QA_TIEBREAKER', whereRuns: 'Mac Mini'
           }),
           N('M5-TIE', 'process', 3, 2, 'TIEBREAKER', 'QA_TIEBREAKER (Anthropic)', 'Desempate Independente', {
             what: 'Segunda opinião multimodal independente via Anthropic para eliminar falsos positivos/negativos na zona cinzenta.',
@@ -2640,7 +2640,7 @@
           }),
           N('M5-DEC2', 'decision', 4, 1, 'VEREDITO', 'Plano Aprovado no QA?', 'APPROVE vs Recuperar', {
             cpm: true, what: 'Decide entre aprovar o plano para masterização (M6) ou iniciar a escada econômica de recuperação.',
-            whoCreates: 'Continuity_QA_Guardian', whoApproves: 'Rubrica 7 Atributos', access: 'Registra custo em CoQ APPRAISAL_QA.', uses: 'src/finops/engine.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Continuity_QA_Guardian', whoApproves: 'Rubrica 7 Atributos', access: 'Registra custo em CoQ APPRAISAL_QA.', uses: 'src/finops/engine.py', whereRuns: 'Mac Mini'
           }),
           N('M5-REC', 'process', 4, 2, 'ESCADA REC.', 'Escada de Recuperação Econômica', 'TRIM → EDIT → REGEN(2×) → 2.5D', {
             what: 'Tenta na ordem do mais barato ao mais caro: (1) TRIM_TAIL ($0) → (2) CONVERSATIONAL_EDIT → (3) REGENERATE (máx. 2×) → (4) FALLBACK_25D (máx. 2 planos/episódio). Registra em CoQ REWORK.',
@@ -2648,15 +2648,15 @@
           }),
           N('M5-G04', 'connector', 5, 2, 'G-04', 'Bloqueio FinOps / Limite', 'Escala p/ Humano', {
             what: 'Acionado se um episódio exceder 2 planos em FALLBACK_25D ou atingir 90% do orçamento FinOps.',
-            whoCreates: 'FinOps Engine', whoApproves: 'Hard Lock G-04 (Humano)', access: 'Alerta Telegram/WhatsApp.', uses: 'src/finops/engine.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'FinOps Engine', whoApproves: 'Hard Lock G-04 (Humano)', access: 'Alerta Telegram/WhatsApp.', uses: 'src/finops/engine.py', whereRuns: 'Mac Mini'
           }),
           N('M5-DOC', 'document', 5, 1, 'CLIPS QA OK', 'Pacote de Planos Aprovados', 'Pronto p/ M6', {
             cpm: true, what: 'Lista fechada de planos validados com zero deriva canônica + relatório CoQ (APPRAISAL_QA / REWORK).',
-            whoCreates: 'M5', whoApproves: 'Continuity_QA_Guardian', access: 'SQLite checkpoint.', uses: 'nodes/m5.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'M5', whoApproves: 'Continuity_QA_Guardian', access: 'SQLite checkpoint.', uses: 'nodes/m5.py', whereRuns: 'Mac Mini'
           }),
           N('M5-E', 'terminator', 6, 1, 'FIM M5', 'Segue para M6 (Masterização)', 'Saída M5', {
             cpm: true, what: 'Entrega os planos aprovados para montagem final e legendagem em M6.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'SQLite WAL.', uses: 'nodes/m6.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'SQLite WAL.', uses: 'nodes/m6.py', whereRuns: 'Mac Mini'
           })
         ],
         edges: [
@@ -2683,35 +2683,35 @@
         nodes: [
           N('M6-S', 'terminator', 0, 1, 'INÍCIO M6', 'Entrada M6 (Masterização)', 'Planos QA + Stems WAV', {
             cpm: true, what: 'Recebe os planos aprovados por M5 e os stems de narração/foley de M4.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Filesystem local Mac Mini.', uses: 'nodes/m6.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Filesystem local Mac Mini.', uses: 'nodes/m6.py', whereRuns: 'Mac Mini'
           }),
           N('M6-1', 'process', 1, 1, 'WHISPERX', 'Alinhamento Forçado & D-43B', 'Legendas .ass + Cartão 3–4s', {
             cpm: true, what: 'Executa WhisperX forçado na narração PT-BR para timestamps exatos por palavra e gera legendas cinéticas D-43B (.ass posicionadas em Y 58%–74%, contraste WCAG AA >=4.5:1) + cartão animado 3–4s.',
-            whoCreates: 'Core_Editorial_Mastering_Engine', whoApproves: 'g03_checks.py', access: 'Processamento 100% local.', uses: 'WhisperX, gerador .ass D-43B', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_Editorial_Mastering_Engine', whoApproves: 'g03_checks.py', access: 'Processamento 100% local.', uses: 'WhisperX, gerador .ass D-43B', whereRuns: 'Mac Mini'
           }),
           N('M6-2', 'process', 2, 1, 'SEMÁFORO R-05', 'Adquirir HeavyJobLimiter (=1)', 'Proteção CPU/RAM Mac Mini', {
             cpm: true, what: 'Garante max_concurrent_heavy_jobs = 1 (R-05) para impedir que dois renders FFmpeg simultâneos travem o Mac Mini quando WIP = 2.',
-            whoCreates: 'HeavyJobLimiter', whoApproves: 'Determinístico (Lock local)', access: 'Semáforo de processo local.', uses: 'src/engines/ffmpeg_master.py (HeavyJobLimiter)', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'HeavyJobLimiter', whoApproves: 'Determinístico (Lock local)', access: 'Semáforo de processo local.', uses: 'src/engines/ffmpeg_master.py (HeavyJobLimiter)', whereRuns: 'Mac Mini'
           }),
           N('M6-3', 'process', 3, 1, 'FFMPEG MASTER', 'Render 1080×1920 & Mixagem', 'Escape 2 Níveis • Zero shell=True', {
             cpm: true, what: 'Comp_Color_Director + Core_Editorial_Mastering_Engine montam cortes, grade, mixagem (-14 LUFS) e queimam legendas .ass via subprocess.run com timeout e escape em 2 níveis. Proibido remove_watermark (preserva SynthID/C2PA).',
-            whoCreates: 'Core_Editorial_Mastering_Engine + Comp_Color_Director', whoApproves: 'media_inspector.py + g03_checks.py', access: 'Zero shell=True; metadados SynthID/C2PA preservados.', uses: 'src/engines/ffmpeg_master.py, FFmpeg, subprocess.run(timeout=...)', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_Editorial_Mastering_Engine + Comp_Color_Director', whoApproves: 'media_inspector.py + g03_checks.py', access: 'Zero shell=True; metadados SynthID/C2PA preservados.', uses: 'src/engines/ffmpeg_master.py, FFmpeg, subprocess.run(timeout=...)', whereRuns: 'Mac Mini'
           }),
           N('M6-4', 'process', 4, 1, 'G-03-R3 / R4', 'Inspeção Técnica Determinística', 'Safe Zones + -14±1 LUFS', {
             cpm: true, what: 'Valida G-03-R3 (1080×1920, H.264 yuv420p, +faststart, Safe Zones topo>=250px, base>=420px, dir>=150px, esq>=60px) e G-03-R4 (-14±1 LUFS, <= -1 dBTP, mono-check, cauda <=150ms / <=80ms loop).',
-            whoCreates: 'g03_checks.py + media_inspector.py', whoApproves: '100% Determinístico (Zero-LLM)', access: 'Leitura técnica via ffprobe/ebur128.', uses: 'src/validators/g03_checks.py, src/engines/media_inspector.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'g03_checks.py + media_inspector.py', whoApproves: '100% Determinístico (Zero-LLM)', access: 'Leitura técnica via ffprobe/ebur128.', uses: 'src/validators/g03_checks.py, src/engines/media_inspector.py', whereRuns: 'Mac Mini'
           }),
           N('M6-DEC', 'decision', 5, 1, 'G-03 VERDE?', 'Vídeo (R3) & Áudio (R4) 100% OK?', 'Zero Fugas QC', {
             cpm: true, what: 'Qualquer desvio de Safe Zone, loudness, pico dBTP ou codec devolve para re-masterização automática antes de chegar ao humano.',
-            whoCreates: 'g03_checks.py', whoApproves: 'Portão Duro G-03', access: 'Impede avanço de arquivo fora do padrão social.', uses: 'g03_checks.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'g03_checks.py', whoApproves: 'Portão Duro G-03', access: 'Impede avanço de arquivo fora do padrão social.', uses: 'g03_checks.py', whereRuns: 'Mac Mini'
           }),
           N('M6-DOC', 'document', 6, 1, 'MASTER + D-43B', 'Reel Master 1080×1920 + .ass', 'Pronto p/ T-31', {
             cpm: true, what: 'Arquivo MP4 final pronto para Instagram Reels acompanhado das legendas D-43B e laudo técnico G-03.',
-            whoCreates: 'M6', whoApproves: 'G-03-R3 & G-03-R4', access: 'Armazenamento local ~/fabrica-transmidia.', uses: 'MP4 H.264 + D-43B .ass', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'M6', whoApproves: 'G-03-R3 & G-03-R4', access: 'Armazenamento local ~/fabrica-transmidia.', uses: 'MP4 H.264 + D-43B .ass', whereRuns: 'Mac Mini'
           }),
           N('M6-E', 'terminator', 7, 1, 'FIM M6', 'Segue para M7 (HITL T-31)', 'Saída M6', {
             cpm: true, what: 'Libera HeavyJobLimiter e envia o Master Final para o Macro-Estágio M7.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'SQLite WAL.', uses: 'nodes/m7.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'SQLite WAL.', uses: 'nodes/m7.py', whereRuns: 'Mac Mini'
           })
         ],
         edges: [
@@ -2729,44 +2729,44 @@
       sub_m7: {
         id: 'sub_m7', parent: 'operacao_master', family: 'operacao',
         title: 'Subfluxo M7 — Handover (D-48B) & Aprovação Final HITL (T-31)',
-        subtitle: 'is_ai_generated: Literal[True] • UI HITL M-05 (127.0.0.1:8000) • Telegram/WhatsApp',
+        subtitle: 'is_ai_generated: Literal[True] • UI HITL M-05 (localhost:8000) • Telegram/WhatsApp',
         colGap: 340, rowGap: 190,
         nodes: [
           N('M7-S', 'terminator', 0, 1, 'INÍCIO M7', 'Entrada M7 (Handover)', 'Master MP4 + G-03 OK', {
             cpm: true, what: 'Recebe o Master Final aprovado em G-03-R3/R4 para empacotamento de publicação e revisão T-31.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'SQLite checkpoint.', uses: 'nodes/m7.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'SQLite checkpoint.', uses: 'nodes/m7.py', whereRuns: 'Mac Mini'
           }),
           N('M7-1', 'process', 1, 1, 'PACOTE D-48B', 'Montar Handover Social D-48B', 'is_ai_generated: True', {
             cpm: true, what: 'Gera o pacote de publicação D-48B com legenda, gancho de continuidade, thumbnail e flag obrigatória is_ai_generated: Literal[True] (transparência nativa de IA).',
-            whoCreates: 'Showrunner_Critic + Core_DAG_Orchestrator', whoApproves: 'Pydantic v2 Literal[True]', access: 'Campo is_ai_generated travado como True no schema.', uses: 'src/domain/ (D-48B)', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Showrunner_Critic + Core_DAG_Orchestrator', whoApproves: 'Pydantic v2 Literal[True]', access: 'Campo is_ai_generated travado como True no schema.', uses: 'src/domain/ (D-48B)', whereRuns: 'Mac Mini'
           }),
           N('M7-DEC1', 'decision', 2, 1, 'ESTÁGIO 3?', 'AutonomyPolicy == Estágio 3?', 'HITL vs Autônomo', {
             cpm: true, what: 'Nos Estágios 1 e 2, exige aprovação humana T-31; somente no Estágio 3 (100% Autônomo) libera publicação automática.',
-            whoCreates: 'AutonomyPolicy', whoApproves: 'Regra de Governança', access: 'Configuração auditada em SQLite.', uses: 'AutonomyPolicy', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'AutonomyPolicy', whoApproves: 'Regra de Governança', access: 'Configuração auditada em SQLite.', uses: 'AutonomyPolicy', whereRuns: 'Mac Mini'
           }),
           N('M7-2', 'process', 3, 1, 'NOTIFICAR', 'Disparar Alerta Telegram / WhatsApp', 'Webhook + Deduplicação', {
             cpm: true, what: 'Envia prévia e link de revisão para o operador via Telegram/WhatsApp (com handshake GET /webhooks/whatsapp, BackgroundTasks e deduplicação de callbacks).',
             whoCreates: 'src/notifications/', whoApproves: 'Entregue ao Operador', access: 'Credenciais isoladas em .env (chmod 600).', uses: 'Telegram Bot API / WhatsApp Cloud API', whereRuns: 'Mac Mini → Telegram / WhatsApp'
           }),
-          N('M7-3', 'manual', 4, 1, 'T-31 HITL', 'Revisão Final na UI HITL M-05', '127.0.0.1:8000 (SSH)', {
+          N('M7-3', 'manual', 4, 1, 'T-31 HITL', 'Revisão Final na UI HITL M-05', 'localhost:8000 (SSH)', {
             cpm: true, what: 'Operador assiste ao Master 1080×1920, confere legenda/áudio/D-48B na UI HITL M-05 (com escape HTML anti-XSS) e decide Aprovar ou Reprovar com motivo.',
-            whoCreates: 'Interface HITL (#03)', whoApproves: 'Humano (Operador / Sponsor)', access: 'FastAPI travado em 127.0.0.1:8000 — acesso exclusivo via túnel SSH.', uses: 'src/api/ FastAPI + UI HITL M-05', whereRuns: 'Mac Mini (127.0.0.1:8000) + Navegador via túnel SSH'
+            whoCreates: 'Interface HITL (#03)', whoApproves: 'Humano (Operador / Sponsor)', access: 'FastAPI travado em localhost:8000 — acesso exclusivo via túnel SSH.', uses: 'src/api/ FastAPI + UI HITL M-05', whereRuns: 'Mac Mini (localhost:8000) + Navegador via túnel SSH'
           }),
           N('M7-DEC2', 'decision', 5, 1, 'T-31 OK?', 'Humano Aprovou T-31?', 'Publicar vs Devolver', {
             cpm: true, what: 'Se reprovado, devolve com feedback estruturado para correção em M5/M6 e contabiliza no Shadow Critic / AutonomyPolicy.',
-            whoCreates: 'UI HITL M-05', whoApproves: 'Humano T-31', access: 'Callback deduplicado em SQLite.', uses: 'FastAPI callback handler', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'UI HITL M-05', whoApproves: 'Humano T-31', access: 'Callback deduplicado em SQLite.', uses: 'FastAPI callback handler', whereRuns: 'Mac Mini'
           }),
           N('M7-RET', 'connector', 5, 2, 'DEVOLVE', 'Retorna para M5 / M6', 'Ajuste Solicitado', {
             what: 'Conector de retorno para ajuste pontual de plano (M5) ou re-masterização/legenda (M6).',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Feedback T-31', access: 'Checkpoint LangGraph.', uses: 'nodes/m5.py ou nodes/m6.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Feedback T-31', access: 'Checkpoint LangGraph.', uses: 'nodes/m5.py ou nodes/m6.py', whereRuns: 'Mac Mini'
           }),
           N('M7-DOC', 'document', 6, 1, 'D-48B OK', 'Handover Aprovado p/ Publicação', 'is_ai_generated: True', {
             cpm: true, what: 'Pacote D-48B assinado e pronto para upload na Meta Graph API.',
-            whoCreates: 'M7', whoApproves: 'T-31 ou Estágio 3', access: 'SQLite WAL.', uses: 'D-48B', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'M7', whoApproves: 'T-31 ou Estágio 3', access: 'SQLite WAL.', uses: 'D-48B', whereRuns: 'Mac Mini'
           }),
           N('M7-E', 'terminator', 7, 1, 'FIM M7', 'Segue para M8 (Publicação)', 'Saída M7', {
             cpm: true, what: 'Autoriza a publicação oficial no Macro-Estágio M8.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'SQLite WAL.', uses: 'nodes/m8.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'LangGraph', access: 'SQLite WAL.', uses: 'nodes/m8.py', whereRuns: 'Mac Mini'
           })
         ],
         edges: [
@@ -2790,7 +2790,7 @@
         nodes: [
           N('M8-S', 'terminator', 0, 1, 'INÍCIO M8', 'Entrada M8 (Publicação)', 'D-48B + Master MP4', {
             cpm: true, what: 'Inicia a publicação do Reel aprovado no Instagram via Meta Graph API.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'M7 Aprovado', access: 'Tokens Meta em .env (chmod 600).', uses: 'nodes/m8.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'M7 Aprovado', access: 'Tokens Meta em .env (chmod 600).', uses: 'nodes/m8.py', whereRuns: 'Mac Mini'
           }),
           N('M8-1', 'process', 1, 1, 'UPLOAD', 'Resumable Upload & media_publish', 'Meta Graph API + IA Flag', {
             cpm: true, what: 'Envia o MP4 via protocolo Resumable Upload da Meta Graph API com marcação nativa is_ai_generated=true e dispara media_publish.',
@@ -2798,7 +2798,7 @@
           }),
           N('M8-DEC1', 'decision', 2, 1, 'TIMEOUT?', 'Timeout em media_publish?', 'Hard Lock UNKNOWN', {
             cpm: true, what: 'Se houver timeout na chamada de publicação, proíbe estritamente retry cego para evitar postagem duplicada no feed.',
-            whoCreates: 'instagram_publisher.py', whoApproves: 'Hard Lock UNKNOWN', access: 'Reconciliação obrigatória via consulta ao feed antes de qualquer ação.', uses: 'Idempotency guard', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'instagram_publisher.py', whoApproves: 'Hard Lock UNKNOWN', access: 'Reconciliação obrigatória via consulta ao feed antes de qualquer ação.', uses: 'Idempotency guard', whereRuns: 'Mac Mini'
           }),
           N('M8-UNK', 'manual', 2, 2, 'UNKNOWN', 'Reconciliação de Publicação', 'Jamais Retry Cego', {
             what: 'Operador verifica se o Reel já foi publicado no Instagram e informa o ID reconciliado para evitar duplicidade.',
@@ -2806,7 +2806,7 @@
           }),
           N('M8-2', 'process', 3, 1, 'CHAIN[]', 'Gravar Macro-Tensão em D-09', 'D-09.episode_chain[]', {
             cpm: true, what: 'Registra a Macro-Tensão aberta nos últimos 2–3s do episódio em D-09.episode_chain[] para garantir continuidade serial no próximo episódio (sem alterar o cânone visual congelado).',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Append controlado apenas em episode_chain[].', uses: 'canon.json / SQLite', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'Automático', access: 'Append controlado apenas em episode_chain[].', uses: 'canon.json / SQLite', whereRuns: 'Mac Mini'
           }),
           N('M8-3', 'process', 4, 1, 'T-32B', 'Coleta Insights 24h/72h/7d & AAR', '4 Perguntas PMBOK® 8', {
             cpm: true, what: 'Coleta métricas de retenção (3s_Hold_Rate, watch time, shares, comentários) em 24h, 72h e 7 dias e gera o After-Action Review (AAR) de 4 perguntas PMBOK® 8.',
@@ -2814,19 +2814,19 @@
           }),
           N('M8-DOC', 'document', 5, 1, 'D-67 LEDGER', 'Retention_Lessons_Ledger', 'Retroalimenta M3', {
             cpm: true, what: 'Grava lições acionáveis em D-67, atualiza CPI (EVM) e alimenta critérios de graduação/rollback da AutonomyPolicy.',
-            whoCreates: 'T-32B', whoApproves: 'AutonomyPolicy', access: 'Lido automaticamente no início do próximo M3.', uses: 'SQLite WAL (D-67)', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'T-32B', whoApproves: 'AutonomyPolicy', access: 'Lido automaticamente no início do próximo M3.', uses: 'SQLite WAL (D-67)', whereRuns: 'Mac Mini'
           }),
           N('M8-DEC2', 'decision', 6, 1, 'CIRCUIT?', 'Disparou Circuit Breaker?', '2× <45% 3s / 90% / 3×?', {
             cpm: true, what: 'Avalia se o episódio acionou condição de Circuit Breaker (2× retenção 3s < 45%, 90% FinOps ou 3× reprovação no mesmo portão).',
-            whoCreates: 'AutonomyPolicy', whoApproves: 'Automático', access: 'Rollback imediato para Estágio 1 HITL se SIM.', uses: 'AutonomyPolicy', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'AutonomyPolicy', whoApproves: 'Automático', access: 'Rollback imediato para Estágio 1 HITL se SIM.', uses: 'AutonomyPolicy', whereRuns: 'Mac Mini'
           }),
           N('M8-CB', 'connector', 6, 2, 'CB', 'Rollback Estágio 1 HITL', 'Alerta Operador', {
             what: 'Reverte AutonomyPolicy para Estágio 1 HITL e notifica operador via Telegram/WhatsApp.',
-            whoCreates: 'AutonomyPolicy', whoApproves: 'Automático', access: 'Notificação imediata.', uses: 'Telegram/WhatsApp', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'AutonomyPolicy', whoApproves: 'Automático', access: 'Notificação imediata.', uses: 'Telegram/WhatsApp', whereRuns: 'Mac Mini'
           }),
           N('M8-E', 'terminator', 7, 1, 'FIM M8', 'Ciclo Concluído & WIP Livre', 'Pronto p/ Ep. N+1', {
             cpm: true, what: 'Libera o slot de WIP no SQLite WAL e encerra o episódio com loop de melhoria contínua fechado.',
-            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'M8 Completo', access: 'SQLite WAL.', uses: 'db.py', whereRuns: 'Mac Mini (bbvc@macmini)'
+            whoCreates: 'Core_DAG_Orchestrator', whoApproves: 'M8 Completo', access: 'SQLite WAL.', uses: 'db.py', whereRuns: 'Mac Mini'
           })
         ],
         edges: [
@@ -3303,7 +3303,7 @@
       const credText = creds.length ? creds.join(' • ') : 'Acesso local controlado';
       return {
         externalText, extSites, hasExternal: extSites.length > 0, credText,
-        whereProc: node.whereRuns || 'Mac Mini (bbvc@macmini)',
+        whereProc: node.whereRuns || 'Mac Mini',
         howTools: node.uses || 'Python / Pydantic v2'
       };
     }
