@@ -38,3 +38,5 @@ Em caso de conflito entre arquivos, siga estritamente esta ordem de precedência
 - Trabalhar estritamente em Sprints incrementais; **não avançar de Sprint sem `pytest` 100% verde**.
 - Proibido código placeholder (`# TODO`, `pass`) em validadores `G-03`, schemas `src/domain/` e travas FinOps/idempotência.
 - Toda alteração de regra de negócio exige teste unitário correspondente em `tests/`.
+- **Commit & Push Automáticos:** ao concluir qualquer tarefa/correção com `pytest`, `ruff check .` e `mypy` 100% verdes, fazer `git commit` e `git push origin main` automaticamente (salvo instrução explícita em contrário), para manter o Mac Mini sincronizado via `git pull`.
+

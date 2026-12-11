@@ -39,6 +39,8 @@ _BLACK_EVENT_RE = re.compile(
 )
 _FREEZE_START_RE = re.compile(r"lavfi\.freezedetect\.freeze_start:\s*([0-9.]+)")
 _FREEZE_DURATION_RE = re.compile(r"lavfi\.freezedetect\.freeze_duration:\s*([0-9.]+)")
+_MAX_VOLUME_RE = re.compile(r"max_volume:\s*([+-]?\d+(?:\.\d+)?)\s*dB", re.IGNORECASE)
+_MEAN_VOLUME_RE = re.compile(r"mean_volume:\s*([+-]?\d+(?:\.\d+)?)\s*dB", re.IGNORECASE)
 
 
 class VideoProbeInfo(BaseModel):
@@ -535,3 +537,100 @@ def inspect_video_safe_zone(
         face_boxes=faces,
         caption_blocks=list(caption_blocks),
     )
+
+
+class AudioVolumeValidationResult(BaseModel):
+    """Resultado determinístico da validação de áudio real (`ffprobe` + `ffmpeg volumedetect`)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    valid: bool
+    duration_sec: float = Field(ge=0.0)
+    max_volume_db: float | None = None
+    mean_volume_db: float | None = None
+    error: str | None = None
+
+
+def validate_audible_audio(
+    audio_path: Path,
+    *,
+    min_duration_sec: float = 0.5,
+    min_max_volume_db: float = -60.0,
+) -> AudioVolumeValidationResult:
+    """Valida áudio real via `ffprobe` (duração > 0.5s) e `ffmpeg volumedetect` (> -60 dB)."""
+    if not audio_path.is_file() or audio_path.stat().st_size == 0:
+        return AudioVolumeValidationResult(
+            valid=False,
+            duration_sec=0.0,
+            max_volume_db=None,
+            mean_volume_db=None,
+            error=f"Arquivo de áudio ausente ou vazio: {audio_path}",
+        )
+
+    try:
+        duration_sec = probe_media_duration_sec(audio_path)
+    except Exception as exc:
+        return AudioVolumeValidationResult(
+            valid=False,
+            duration_sec=0.0,
+            max_volume_db=None,
+            mean_volume_db=None,
+            error=f"Falha no ffprobe: {exc}",
+        )
+
+    from src.engines.concurrency import acquire_heavy_job_slot, get_ffmpeg_timeout_sec
+
+    cmd = [
+        "ffmpeg",
+        "-hide_banner",
+        "-i",
+        str(audio_path),
+        "-af",
+        "volumedetect",
+        "-f",
+        "null",
+        "-",
+    ]
+    with acquire_heavy_job_slot("ffmpeg_volumedetect"):
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=get_ffmpeg_timeout_sec(),
+        )
+    if proc.returncode != 0:
+        return AudioVolumeValidationResult(
+            valid=False,
+            duration_sec=duration_sec,
+            max_volume_db=None,
+            mean_volume_db=None,
+            error=f"ffmpeg volumedetect falhou: {proc.stderr[-300:]}",
+        )
+
+    max_match = _MAX_VOLUME_RE.search(proc.stderr)
+    mean_match = _MEAN_VOLUME_RE.search(proc.stderr)
+    max_vol = float(max_match.group(1)) if max_match else None
+    mean_vol = float(mean_match.group(1)) if mean_match else None
+
+    errors: list[str] = []
+    if duration_sec <= min_duration_sec:
+        errors.append(
+            f"duração insuficiente ({duration_sec:.3f}s <= {min_duration_sec:.2f}s)"
+        )
+    if max_vol is None:
+        errors.append("volumedetect não retornou max_volume")
+    elif max_vol <= min_max_volume_db:
+        errors.append(
+            f"áudio silencioso/mudo detectado (max_volume={max_vol:.1f} dB <= "
+            f"{min_max_volume_db:.1f} dB)"
+        )
+
+    return AudioVolumeValidationResult(
+        valid=not errors,
+        duration_sec=duration_sec,
+        max_volume_db=max_vol,
+        mean_volume_db=mean_vol,
+        error="; ".join(errors) if errors else None,
+    )
+
