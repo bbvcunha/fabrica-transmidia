@@ -303,7 +303,7 @@ class GeminiApiAdapter(MediaProviderAdapter):
                 return base64.b64decode(raw_data)
             uri = getattr(out_vid, "uri", None)
             if uri:
-                downloaded: bytes = client.files.download(file=out_vid)
+                downloaded: bytes = client.files.download(file=str(uri))
                 return downloaded
 
         steps = getattr(interaction, "steps", None) or []
@@ -320,7 +320,7 @@ class GeminiApiAdapter(MediaProviderAdapter):
                         part.get("uri") if isinstance(part, dict) else None
                     )
                     if uri:
-                        step_dl: bytes = client.files.download(file=uri)
+                        step_dl: bytes = client.files.download(file=str(uri))
                         return step_dl
         raise RuntimeError("Resposta de gemini-omni-1.2-flash não contém output_video com URI.")
 

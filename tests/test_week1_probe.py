@@ -371,7 +371,7 @@ def test_week1_probe_real_engines_live_tests_1_2_3_5_6_offline_fakes(
             )
 
         def download(self, *, file: object) -> bytes:
-            del file
+            assert isinstance(file, str), f"URI str esperada, recebido {type(file)}"
             return b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom"
 
     class _FakeInteractions:
