@@ -92,14 +92,15 @@ Registro incremental de progresso por Sprint.
   - `tests/test_week1_probe.py`: cobertura offline para carregamento de `.env`, zero arquivos dummy quando bloqueado, `total_spent_usd == sum(actual_cost_usd)`, execução parcial do `--test 4` (apenas Gemini configurado), rejeição automática de áudio silencioso (`-91 dB`) e integração `--live` com fakes dos motores reais (`--test 1, 2, 3, 5, 6`)
 
 ## Validação Empírica Semana 1 (`Docs/09` Seção 7) — Controles & Pendências
-- **Ambiente validado:** Mac Mini (`bbvc@macmini`, `fabrica-transmidia` commit `1ecdaf4`)
-- **Gasto real acumulado (Testes 1–4):** `US$ 0.6652` (abaixo do teto de `US$ 2.00`)
+- **Ambiente validado:** Mac Mini (`bbvc@macmini`, `fabrica-transmidia`, `.env` atualizado para `LLM_BACKEND=gemini_api`, `LLM_MODEL_FLASH=gemini-3.5-flash-lite`, `LLM_MODEL_PRO=gemini-4-hydrogen`)
+- **Gasto real acumulado (Testes 1, 2, 3, 4 e 6):** **`US$ 0.6660`** (abaixo do teto de `US$ 2.00`)
 - **Quadro de Controle:**
   - **Teste 1 (`omni_1_2_flash_tariff_and_quality`):** `PROBED` (`US$ 0.3720` — `720p`: `US$ 0.28`, `360p`: `US$ 0.092`; nota visual: sem `Prop_Kit` no prompt cru, frigideiras saíram com 2 cabos -> reforça obrigatoriedade de `Prop_Kit` + `Set_Plates` em `M3`/`M4` e rubrica `prop_kit_hero_dish` em `M5`)
   - **Teste 2 (`first_frame_plus_reference_images_compatibility`):** `PROBED` (`US$ 0.2800` — `combined_payload_verified: true`; `OMNI_ALLOW_FRAME_WITH_REFS=true` confirmado)
   - **Teste 3 (`vertex_ai_vs_ai_studio_gcp_credit`):** `PROBED` (`US$ 0.0005` — `gemini-3.5-flash-lite` via Interactions API no `gemini_api`; validação opcional de abatimento Vertex AI fica disponível após `gcloud auth application-default login`)
   - **Teste 4 (`ptbr_tts_blind_comparison`):** `PROBED` (`US$ 0.0127` — `gemini-3.8-flash-tts` `5.69s / -0.7 dB` + `ElevenLabs eleven_multilingual_v2` `4.04s / -1.0 dB`)
-  - **Teste 5 (`instagram_resumable_upload_and_is_ai_generated`):** **`PENDENTE / EM ABERTO`** — aguardando decisão editorial/operacional de qual conta Instagram será usada para publicação (`INSTAGRAM_IG_USER_ID` e `INSTAGRAM_ACCESS_TOKEN`). Bloqueia apenas a publicação automática em `M8`; não impede `M1`–`M7` nem o Teste 6.
-  - **Teste 6 (`vlm_rubric_calibration_video_1`):** `PRÓXIMO` — pronto para execução `--live` com `--frames-dir` contendo `pass/` e `fail/`.
+  - **Teste 5 (`instagram_resumable_upload_and_is_ai_generated`):** **`PENDENTE / EM ABERTO`** — aguardando decisão editorial/operacional de qual conta Instagram será usada para publicação (`INSTAGRAM_IG_USER_ID` e `INSTAGRAM_ACCESS_TOKEN`). Bloqueia apenas a publicação automática em `M8`; não impede `M1`–`M7` nem a produção do episódio piloto.
+  - **Teste 6 (`vlm_rubric_calibration_video_1`):** **`CALIBRATED`** (`US$ 0.00076` — `AgentContinuityQAGuardian` em `gemini-3.5-flash-lite` + `LocalPerceptualFilter` `opencv_hsv_sobel_fallback`: `total_frames=3`, `true_pass=1`, `true_fail=2`, `false_pass=0`, `false_fail=0`, **`accuracy=1.0`** com `threshold=0.85` — reprovou corretamente os frames com frigideiras de 2 cabos)
+
 
 
