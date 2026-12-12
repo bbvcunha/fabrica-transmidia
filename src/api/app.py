@@ -103,7 +103,7 @@ class APISettings(BaseSettings):
     finops_hard_stop_threshold_pct: float = Field(default=0.90, gt=0.0, le=1.0)
     autonomy_initial_stage: AutonomyStage = Field(default=AutonomyStage.STAGE_1_CALIBRATION_HITL)
 
-    llm_model_pro: str = Field(default="gemini-2.5-pro")
+    llm_model_pro: str = Field(default="gemini-4-hydrogen")
     gemini_video_model: str = Field(default="gemini-omni-1.2-flash")
     git_commit_sha: str = Field(default="sprint6-mvp")
 

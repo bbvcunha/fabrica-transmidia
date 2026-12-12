@@ -107,8 +107,8 @@ class LLMSettings(BaseSettings):
     google_cloud_project: str | None = Field(default=None)
     google_cloud_location: str = Field(default="us-central1")
 
-    llm_model_flash: str = Field(default="gemini-2.5-flash")
-    llm_model_pro: str = Field(default="gemini-2.5-pro")
+    llm_model_flash: str = Field(default="gemini-3.5-flash-lite")
+    llm_model_pro: str = Field(default="gemini-4-hydrogen")
 
     anthropic_api_key: SecretStr | None = Field(default=None)
     anthropic_model_qa_tiebreaker: str = Field(default="claude-sonnet-4-20250514")
@@ -306,17 +306,33 @@ def create_chat_model(
     raise ValueError(f"Provedor de LLM não suportado: {spec.provider!r}")
 
 
-def create_genai_client(settings: LLMSettings | None = None) -> genai.Client:
+def create_genai_client(
+    settings: LLMSettings | None = None,
+    *,
+    api_version: str | None = None,
+    http_timeout_ms: int | None = None,
+) -> genai.Client:
     """Instancia cliente nativo `google.genai.Client` alinhado a `LLM_BACKEND`."""
     cfg = settings if settings is not None else LLMSettings()
     _validate_google_credentials(cfg)
 
+    http_options: dict[str, Any] = {}
+    if api_version:
+        http_options["api_version"] = api_version
+    if http_timeout_ms is not None:
+        if http_timeout_ms <= 0:
+            raise ValueError(f"http_timeout_ms deve ser > 0 (recebido {http_timeout_ms}).")
+        http_options["timeout"] = http_timeout_ms
+
+    extra_kwargs: dict[str, Any] = {"http_options": http_options} if http_options else {}
+
     if cfg.llm_backend is GoogleBackend.GEMINI_API:
         assert cfg.gemini_api_key is not None
-        return genai.Client(api_key=cfg.gemini_api_key.get_secret_value())
+        return genai.Client(api_key=cfg.gemini_api_key.get_secret_value(), **extra_kwargs)
 
     return genai.Client(
         vertexai=True,
         project=cfg.google_cloud_project,
         location=cfg.google_cloud_location,
+        **extra_kwargs,
     )

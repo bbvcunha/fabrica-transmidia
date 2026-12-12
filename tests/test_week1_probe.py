@@ -487,11 +487,16 @@ def test_gemini_api_adapter_forces_developer_client_even_under_vertex_backend(
     from src.agents.llm_factory import GoogleBackend, LLMSettings
     from src.providers import gemini_api as gemini_api_mod
 
-    captured_backends: list[GoogleBackend] = []
+    captured: list[tuple[GoogleBackend, str | None, int | None]] = []
 
-    def _fake_create_genai_client(cfg: LLMSettings | None = None) -> object:
+    def _fake_create_genai_client(
+        cfg: LLMSettings | None = None,
+        *,
+        api_version: str | None = None,
+        http_timeout_ms: int | None = None,
+    ) -> object:
         assert cfg is not None
-        captured_backends.append(cfg.llm_backend)
+        captured.append((cfg.llm_backend, api_version, http_timeout_ms))
         return object()
 
     monkeypatch.setattr(gemini_api_mod, "create_genai_client", _fake_create_genai_client)
@@ -505,6 +510,10 @@ def test_gemini_api_adapter_forces_developer_client_even_under_vertex_backend(
         llm_settings=vertex_settings,
     )
     _ = adapter._get_client()
-    assert captured_backends == [GoogleBackend.GEMINI_API]
+    assert len(captured) == 1
+    backend, version, timeout_ms = captured[0]
+    assert backend is GoogleBackend.GEMINI_API
+    assert version == "v1beta"
+    assert timeout_ms is not None and timeout_ms >= 180_000
 
 

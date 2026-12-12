@@ -36,9 +36,13 @@ class TokenPricing:
 
 
 DEFAULT_LLM_PRICING_USD_PER_1M: dict[str, TokenPricing] = {
+    "gemini-3.5-flash-lite": TokenPricing(input_per_1m_usd=0.10, output_per_1m_usd=0.40),
+    "gemini-3.8-flash": TokenPricing(input_per_1m_usd=0.35, output_per_1m_usd=2.80),
+    "gemini-4-hydrogen": TokenPricing(input_per_1m_usd=1.50, output_per_1m_usd=7.50),
+    "gemini-4-neon": TokenPricing(input_per_1m_usd=2.50, output_per_1m_usd=12.50),
+    "gemini-4-carbon": TokenPricing(input_per_1m_usd=3.50, output_per_1m_usd=17.50),
     "gemini-2.5-flash": TokenPricing(input_per_1m_usd=0.30, output_per_1m_usd=2.50),
     "gemini-2.5-pro": TokenPricing(input_per_1m_usd=1.25, output_per_1m_usd=10.00),
-    "gemini-3.8-flash": TokenPricing(input_per_1m_usd=0.35, output_per_1m_usd=2.80),
     "claude-sonnet-4-20250514": TokenPricing(input_per_1m_usd=3.00, output_per_1m_usd=15.00),
     "claude-3-7-sonnet-latest": TokenPricing(input_per_1m_usd=3.00, output_per_1m_usd=15.00),
 }

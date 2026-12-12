@@ -497,18 +497,38 @@ def run_test_3_vertex_vs_ai_studio(
     else:
         selected_backend = GoogleBackend.GEMINI_API
 
-    probe_settings = settings.model_copy(update={"llm_backend": selected_backend})
+    probe_model = settings.llm_model_flash.strip()
+    if probe_model.startswith(("gemini-2.5-", "gemini-2.0-", "gemini-1.5-")):
+        warnings.append(
+            f"Modelo legado {probe_model!r} no .env está descontinuado para novos projetos; "
+            "usando 'gemini-3.5-flash-lite' na sonda. Atualize LLM_MODEL_FLASH no .env."
+        )
+        probe_model = "gemini-3.5-flash-lite"
+
+    probe_settings = settings.model_copy(
+        update={"llm_backend": selected_backend, "llm_model_flash": probe_model}
+    )
     try:
         client = (
             gemini_client
             if gemini_client is not None
-            else create_genai_client(probe_settings)
+            else create_genai_client(probe_settings, http_timeout_ms=60_000)
         )
-        response = client.models.generate_content(
-            model=probe_settings.llm_model_flash,
-            contents="Responda apenas: OK",
-        )
-        reply_text = str(getattr(response, "text", "") or "").strip()
+        if selected_backend is GoogleBackend.GEMINI_API and hasattr(client, "interactions"):
+            interaction = client.interactions.create(
+                model=probe_model,
+                input="Responda apenas: OK",
+            )
+            reply_text = str(getattr(interaction, "output_text", "") or "").strip()
+            api_surface = "interactions"
+        else:
+            response = client.models.generate_content(
+                model=probe_model,
+                contents="Responda apenas: OK",
+            )
+            reply_text = str(getattr(response, "text", "") or "").strip()
+            api_surface = "models.generate_content"
+
         actual_cost = 0.0005
         guard.commit(actual_cost)
         return ProbeTestOutcome(
@@ -520,7 +540,8 @@ def run_test_3_vertex_vs_ai_studio(
             actual_cost_usd=actual_cost,
             details={
                 "backend_selected": selected_backend.value,
-                "model": probe_settings.llm_model_flash,
+                "api_surface": api_surface,
+                "model": probe_model,
                 "reply_preview": reply_text[:80],
                 "vertex_ai_project_set": vertex_ready,
                 "ai_studio_key_set": ai_studio_ready,
@@ -538,7 +559,7 @@ def run_test_3_vertex_vs_ai_studio(
             actual_cost_usd=0.0,
             details={
                 "backend_selected": selected_backend.value,
-                "model": probe_settings.llm_model_flash,
+                "model": probe_model,
                 "vertex_ai_project_set": vertex_ready,
                 "ai_studio_key_set": ai_studio_ready,
                 "missing_credentials": missing,

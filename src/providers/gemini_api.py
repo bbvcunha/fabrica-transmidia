@@ -60,7 +60,7 @@ class GeminiMediaSettings(BaseSettings):
 
     gemini_image_cost_usd: float = Field(default=0.042, ge=0.0)
     gemini_video_cost_per_sec_720p_usd: float = Field(default=0.07, ge=0.0)
-    gemini_video_cost_per_sec_360p_usd: float = Field(default=0.04, ge=0.0)
+    gemini_video_cost_per_sec_360p_usd: float = Field(default=0.023, ge=0.0)
     gemini_conversational_edit_default_sec: float = Field(default=5.0, gt=0.0)
 
     poll_interval_sec: float = Field(default=2.0, ge=0.0)
@@ -157,7 +157,12 @@ class GeminiApiAdapter(MediaProviderAdapter):
         if self._client is None:
             base_cfg = self.llm_settings if self.llm_settings is not None else LLMSettings()
             dev_cfg = base_cfg.model_copy(update={"llm_backend": GoogleBackend.GEMINI_API})
-            self._client = create_genai_client(dev_cfg)
+            timeout_ms = int(max(180.0, self.settings.poll_timeout_sec) * 1000)
+            self._client = create_genai_client(
+                dev_cfg,
+                api_version="v1beta",
+                http_timeout_ms=timeout_ms,
+            )
         return self._client
 
     def _episode_media_dir(self, episode_id: str) -> Path:
