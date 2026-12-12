@@ -2,182 +2,260 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cronograma da fábrica transmídia</title>
-<meta name="claude:search" content="Cronograma interativo do projeto Fábrica Autônoma Transmídia, com Gantt por fase, caminho crítico, marcos e histograma semanal de recursos (horas humanas, Claude, Antigravity e custo em reais). A pessoa toca numa barra para ver datas, folga e esforço, e ajusta durações e data de início numa tabela de premissas que recalcula tudo. Visual técnico no estilo IBM Carbon, parecido com um MS Project leve.">
+<meta name="claude:search" content="Cronograma interativo do projeto Fábrica Autônoma Transmídia: linha da jornada com as 5 fases, Gantt colorido por fase com setas de dependência, caminho crítico, marcos, linha de base e histograma semanal de recursos (horas humanas, Claude, Antigravity e custo em reais). A pessoa toca numa barra para ver datas, folga e esforço, e ajusta durações e data de início nas premissas, que recalculam tudo. Visual limpo com cartões arredondados e fonte IBM Plex, parecido com um MS Project ou um Monday moderno.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
---bg:#ffffff;--s1:#f4f4f4;--s2:#e0e0e0;--ink:#161616;--mut:#525252;--dim:#6f6f6f;--line:#e0e0e0;--line2:#c6c6c6;--acc:#0f62fe;--plan:#0f62fe;--crit:#da1e28;--done:#8d8d8d;--hol:rgba(241,194,27,.16);--hum:#198038;--cla:#eb6200;--agy:#0072c3;--brl:#8a3ffc;
+--page:#f2f4f8;--card:#ffffff;--s1:#f2f4f8;--s2:#e8ebf1;--ink:#161616;--mut:#525252;--dim:#6f6f6f;
+--line:#e3e6ec;--line2:#c6c9d1;--acc:#0f62fe;--crit:#da1e28;--critbg:#fff1f1;--ok:#198038;--okbg:#defbe6;
+--wkend:rgba(22,22,22,.025);--hol:rgba(241,194,27,.16);--shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06);
+--hum:#24a148;--cla:#eb6200;--agy:#1192e8;--brl:#8a3ffc;--capbg:rgba(36,161,72,.08);
 --sans:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;--mono:'IBM Plex Mono',Menlo,Consolas,monospace;
---lw:236px;--dw:13px}
+--lw:250px;--dw:14px;--rh:46px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#121212;--card:#1e1e1e;--s1:#262626;--s2:#2e2e2e;--ink:#f4f4f4;--mut:#c6c6c6;--dim:#a8a8a8;--line:#333;--line2:#525252;--acc:#78a9ff;--crit:#ff6b73;--critbg:#3a1416;--ok:#42be65;--okbg:#0f2e1a;--wkend:rgba(255,255,255,.025);--hol:rgba(241,194,27,.12);--shadow:0 1px 2px rgba(0,0,0,.4);--hum:#42be65;--cla:#ff832b;--agy:#33b1ff;--brl:#a56eff;--capbg:rgba(66,190,101,.1)}}
 :root[data-theme=light]{color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161616;--s1:#262626;--s2:#393939;--ink:#f4f4f4;--mut:#c6c6c6;--dim:#a8a8a8;--line:#393939;--line2:#525252;--acc:#78a9ff;--plan:#4589ff;--crit:#fa4d56;--done:#6f6f6f;--hol:rgba(241,194,27,.12);--hum:#42be65;--cla:#ff832b;--agy:#33b1ff;--brl:#a56eff;}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#161616;--s1:#262626;--s2:#393939;--ink:#f4f4f4;--mut:#c6c6c6;--dim:#a8a8a8;--line:#393939;--line2:#525252;--acc:#78a9ff;--plan:#4589ff;--crit:#fa4d56;--done:#6f6f6f;--hol:rgba(241,194,27,.12);--hum:#42be65;--cla:#ff832b;--agy:#33b1ff;--brl:#a56eff;}
+:root[data-theme=dark]{color-scheme:dark;--page:#121212;--card:#1e1e1e;--s1:#262626;--s2:#2e2e2e;--ink:#f4f4f4;--mut:#c6c6c6;--dim:#a8a8a8;--line:#333;--line2:#525252;--acc:#78a9ff;--crit:#ff6b73;--critbg:#3a1416;--ok:#42be65;--okbg:#0f2e1a;--wkend:rgba(255,255,255,.025);--hol:rgba(241,194,27,.12);--shadow:0 1px 2px rgba(0,0,0,.4);--hum:#42be65;--cla:#ff832b;--agy:#33b1ff;--brl:#a56eff;--capbg:rgba(66,190,101,.1)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-header.top{background:#161616;color:#f4f4f4;border-bottom:1px solid #393939}
-header.top .wrap{display:flex;align-items:center;gap:12px;height:48px;font-size:14px}
-header.top b{font-weight:600}.plink{margin-left:auto;color:#78a9ff;text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 4px}.plink:focus-visible{outline:2px solid #78a9ff}header.top span{color:#c6c6c6}
-h1{font-size:clamp(26px,4.2vw,40px);line-height:1.1;font-weight:400;margin:28px 0 8px;max-width:30ch}
-h1 strong{font-weight:600}
-.lead{color:var(--mut);max-width:72ch;margin:0 0 20px}
-h2{font-size:20px;font-weight:600;margin:36px 0 6px}
-.sub{color:var(--mut);margin:0 0 14px;max-width:72ch;font-size:15px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 20px}
-.kpi{background:var(--bg);padding:14px 16px 16px}
-.kpi .k{font-size:13px;color:var(--mut)}
-.kpi .v{font-size:28px;line-height:1.15;font-weight:400;margin-top:4px}
-.kpi .n{font-size:13px;color:var(--mut);margin-top:4px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.top{background:#161616;color:#f4f4f4;padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:52px;font-size:14px}
+.top .logo{width:26px;height:26px;border-radius:7px;background:conic-gradient(#4589ff 0 20%,#8a3ffc 0 40%,#009d9a 0 60%,#e8a700 0 80%,#ee5396 0);flex:none}
+.top b{font-weight:600}.top span{color:#a8a8a8}
+.plink{margin-left:auto;color:#f4f4f4;text-decoration:none;min-height:40px;display:flex;align-items:center;gap:6px;padding:0 14px;border-radius:20px;background:#333;font-size:14px}
+.plink:focus-visible{outline:2px solid #78a9ff}
+.hero{background:#161616;color:#f4f4f4;padding:8px 0 28px}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;font-weight:500;margin:18px 0 10px;max-width:24ch;letter-spacing:-.01em}
+h1 em{font-style:normal;background:linear-gradient(90deg,#78a9ff,#ff7eb6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#c6c6c6;max-width:68ch;margin:0 0 22px;font-size:16px}
+/* jornada */
+.jour{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin:6px 0 0}
+.jour::before{content:"";position:absolute;left:10%;right:10%;top:22px;height:4px;border-radius:2px;background:#393939}
+.jour .fill{position:absolute;left:10%;top:22px;height:4px;border-radius:2px;background:linear-gradient(90deg,#4589ff,#8a3ffc,#009d9a,#e8a700)}
+.st{position:relative;text-align:center;padding:0 6px;cursor:pointer;border:0;background:none;color:inherit;font:inherit;min-height:44px}
+.st .dot{width:48px;height:48px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:#262626;border:3px solid #393939;position:relative;z-index:1;color:#fff}
+.st.done .dot{background:var(--c);border-color:var(--c)}
+.st.now .dot{background:#161616;border-color:var(--c);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent)}
+.st.now .dot::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--c);opacity:.6;animation:pulse 2s infinite}
+@keyframes pulse{from{transform:scale(.85);opacity:.7}to{transform:scale(1.25);opacity:0}}
+@media(prefers-reduced-motion:reduce){.st.now .dot::after{animation:none}}
+.st .dot b{font:600 15px var(--mono)}
+.st .n{font-size:15px;font-weight:600}
+.st .d{font-size:13px;color:#a8a8a8}
+.st .tag{display:inline-block;margin-top:6px;font-size:12px;padding:2px 10px;border-radius:12px;background:#262626;color:#c6c6c6}
+.st.now .tag{background:var(--c);color:#161616;font-weight:600}
+.st.done .tag{background:#0f2e1a;color:#6fdc8c}
+@media(max-width:600px){.st .d,.st .tag{display:none}.st .dot{width:40px;height:40px}.jour::before,.jour .fill{top:18px}.st .n{font-size:12.5px}}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:-18px 0 22px;position:relative}
+.kpi{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line)}
+.kpi .k{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mut)}
+.kpi .k i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--s1);color:var(--acc)}
+.kpi .v{font-size:24px;line-height:1.2;font-weight:600}
+.kpi .n{font-size:13px;color:var(--mut)}
 .kpi.alert .v{color:var(--crit)}
-@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mut);margin:0 0 10px}
-.legend i{display:inline-block;width:22px;height:10px;vertical-align:-1px;margin-right:6px}
-.lg-done{background:var(--done)}.lg-est{background:repeating-linear-gradient(135deg,var(--done) 0 3px,transparent 3px 6px);outline:1px solid var(--done)}
-.lg-plan{background:var(--plan)}.lg-crit{background:var(--crit)}.lg-ext{border:1.5px dashed var(--mut)}
-.lg-ms{width:10px!important;height:10px!important;background:var(--ink);transform:rotate(45deg)}.lg-today{width:2px!important;height:14px!important;background:var(--crit)}
-.lg-hol{background:var(--hol);outline:1px solid var(--line2)}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-button,.btn{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);border-radius:0;cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-button:focus-visible,input:focus-visible,select:focus-visible,.bar:focus-visible,.grp:focus-visible,.hb:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.meter{height:8px;border-radius:4px;background:var(--s2);overflow:hidden;position:relative}
+.meter span{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.ring{display:flex;align-items:center;gap:12px}
+.ring svg{width:52px;height:52px;flex:none}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.kpis{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);border:1px solid var(--line);margin:0 0 22px;overflow:hidden}
+.card>.hd{padding:18px 20px 8px}
+h2{font-size:21px;font-weight:600;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.sub{color:var(--mut);margin:0 0 6px;max-width:76ch;font-size:14.5px}
+.bar-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 20px 12px}
+.chip{font:inherit;font-size:13.5px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line2);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{background:var(--s1)}
+.chip.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mut);padding:0 20px 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{display:inline-block;width:24px;height:10px;border-radius:5px}
+.lg.crit{background:var(--s2);outline:2px solid var(--crit);outline-offset:1px}
+.lg.done{background:repeating-linear-gradient(135deg,#8d8d8d 0 3px,#c6c6c6 3px 6px)}
+.lg.ext{border:1.5px dashed var(--mut)}.lg.bl{height:4px;background:var(--dim)}
+.lg.ms{width:11px;height:11px;border-radius:2px;transform:rotate(45deg);background:var(--ink)}
+.lg.hol{background:var(--hol);outline:1px solid var(--line2)}
+.lg.ph{width:10px;height:10px;border-radius:50%}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* timeline */
-.tlbox{border:1px solid var(--line);position:relative}
-.tl{overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;position:relative}
+.tl{overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative;border-top:1px solid var(--line)}
 .tlin{position:relative;width:calc(var(--lw) + var(--days) * var(--dw))}
-.row{display:flex;position:relative;border-bottom:1px solid var(--line)}
-.nm{position:sticky;left:0;z-index:3;flex:0 0 var(--lw);width:var(--lw);background:var(--bg);border-right:1px solid var(--line);padding:6px 10px;font-size:13.5px;line-height:1.3;display:flex;align-items:center;gap:6px}
-.tr{position:relative;flex:0 0 calc(var(--days) * var(--dw));height:auto;min-height:36px}
-.row.task .nm{padding-left:22px;color:var(--ink)}
-.row.task .nm small{color:var(--dim);font-family:var(--mono);font-size:11px;margin-left:auto;white-space:nowrap}
-.row.grp{background:var(--s1);cursor:pointer}
-.row.grp .nm{background:var(--s1);font-weight:600}
-.row.grp .nm .car{font-family:var(--mono);color:var(--mut);width:12px;display:inline-block}
-.row.grp .sw{width:10px;height:10px;flex:none}
+.row{display:flex;position:relative}
+.nm{position:sticky;left:0;z-index:4;flex:0 0 var(--lw);width:var(--lw);background:var(--card);border-right:1px solid var(--line);padding:6px 12px;display:flex;align-items:center;gap:10px;min-height:var(--rh)}
+.tr{position:relative;flex:0 0 calc(var(--days) * var(--dw));min-height:var(--rh)}
+.row.task .nm{padding-left:28px}
+.row.task .nm .tx{display:flex;flex-direction:column;line-height:1.25}
+.row.task .nm .t{font-size:13.5px}
+.row.task .nm .m{font-size:11.5px;color:var(--dim);font-family:var(--mono)}
+.row.task .nm .pip{width:4px;align-self:stretch;border-radius:2px;background:var(--c);flex:none;margin:4px 0}
+.row.task:hover .tr,.row.task:hover .nm{background-color:var(--s1)}
+.row.grp{cursor:pointer;border-top:1px solid var(--line)}
+.row.grp .nm{min-height:56px}
+.row.grp .nm .car{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:var(--s1);color:var(--mut);font-size:12px;flex:none;transition:transform .15s}
+.row.grp[aria-expanded=true] .car{transform:rotate(90deg)}
+.row.grp .nm .tx{display:flex;flex-direction:column;line-height:1.25;flex:1}
+.row.grp .nm .t{font-weight:600;font-size:14px}
+.row.grp .nm .m{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.mini{height:5px;width:54px;border-radius:3px;background:var(--s2);overflow:hidden;display:inline-block}
+.mini b{display:block;height:100%;background:var(--c);border-radius:3px}
 .row.hidden{display:none}
-.hd .nm{font-size:12px;color:var(--mut);font-family:var(--mono)}
-.hd .tr{height:44px}
-.mo{position:absolute;top:0;height:20px;font-size:12px;font-family:var(--mono);color:var(--mut);padding-left:4px;border-left:1px solid var(--line2);white-space:nowrap;overflow:hidden}
-.wk{position:absolute;top:22px;height:22px;font-size:11px;font-family:var(--mono);color:var(--dim);padding-left:3px;border-left:1px solid var(--line);white-space:nowrap}
-.grid{position:absolute;top:0;bottom:0;left:var(--lw);right:0;pointer-events:none;z-index:0;
-background-image:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(var(--dw) * 7));background-position:var(--g0) 0}
+.hdr{position:relative}
+.hdr .nm{font-size:12px;color:var(--mut);background:var(--card);min-height:52px}
+.hdr .tr{height:52px;border-bottom:1px solid var(--line)}
+.mo{position:absolute;top:6px;height:18px;font-size:12.5px;font-weight:600;padding-left:6px;white-space:nowrap;overflow:hidden;color:var(--ink)}
+.wk{position:absolute;top:28px;font-size:11px;font-family:var(--mono);color:var(--dim);transform:translateX(-50%);white-space:nowrap}
+.bg{position:absolute;top:0;bottom:0;left:var(--lw);right:0;pointer-events:none;z-index:0;
+background-image:repeating-linear-gradient(90deg,transparent 0 calc(var(--dw) * 5),var(--wkend) calc(var(--dw) * 5) calc(var(--dw) * 7)),repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(var(--dw) * 7))}
 .hol{position:absolute;top:0;bottom:0;background:var(--hol);pointer-events:none;z-index:0}
-.today{position:absolute;top:0;bottom:0;width:2px;background:var(--crit);z-index:2;pointer-events:none}
-.today b{position:absolute;top:2px;left:4px;font:600 11px var(--mono);color:var(--crit);white-space:nowrap;background:var(--bg);padding:0 3px}
-.bar{position:absolute;top:9px;height:18px;background:var(--plan);z-index:1;cursor:pointer;border:0;padding:0;min-height:0}
-.bar.crit{background:var(--crit)}
-.bar:not(.sum)::after,.ms::after{content:"";position:absolute;inset:-9px -2px}
-.bar.done{background:var(--done)}
-.bar.est{background:repeating-linear-gradient(135deg,var(--done) 0 3px,transparent 3px 6px);outline:1px solid var(--done);outline-offset:-1px}
-.bar.open{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
-.bar.ext{background:transparent;border:1.5px dashed var(--mut)}
-.bar.wait{background:transparent;border:1.5px solid var(--done)}
-.bar.sum{top:13px;height:8px;background:var(--ink);opacity:.75;cursor:pointer}
-.bar.sum::before,.bar.sum::after{content:"";position:absolute;bottom:-5px;border:5px solid transparent;border-top-color:var(--ink)}
-.bar.sum::before{left:-1px;border-left-color:var(--ink)}.bar.sum::after{right:-1px;border-right-color:var(--ink)}
-.ms{position:absolute;top:11px;width:14px;height:14px;transform:translateX(-7px) rotate(45deg);background:var(--ink);z-index:1;cursor:pointer;border:0;padding:0;min-height:0}
-.ms.crit{background:var(--crit)}.ms.done{background:var(--done)}
-.blb{position:absolute;top:29px;height:4px;background:var(--dim);opacity:.7;pointer-events:auto}
-.blm{position:absolute;top:26px;width:8px;height:8px;transform:translateX(-4px) rotate(45deg);border:1.5px solid var(--dim)}
-.lg-bl{height:4px!important;background:var(--dim);opacity:.7}
-.lbl{position:absolute;top:9px;font-size:12px;line-height:18px;color:var(--mut);white-space:nowrap;pointer-events:none;z-index:1;padding-left:6px}
-/* histograms */
-.row.hrow .tr{height:118px}
-.row.hrow .nm{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
-.row.hrow .nm b{font-weight:600;font-size:13.5px}.row.hrow .nm span{font-size:12px;color:var(--mut)}
-.hb{position:absolute;bottom:20px;cursor:pointer;border-radius:4px 4px 0 0;border:0;padding:0;min-height:0}
-.hb.c-hum{background:var(--hum)}.hb.c-cla{background:var(--cla)}.hb.c-agy{background:var(--agy)}.hb.c-brl{background:var(--brl)}
-.hb.over{background:repeating-linear-gradient(135deg,var(--hum) 0 4px,var(--crit) 4px 8px)}
-.hv{position:absolute;font:600 11px var(--mono);color:var(--ink);white-space:nowrap;pointer-events:none;transform:translateX(-50%)}
-.cap{position:absolute;height:0;border-top:1.5px dashed var(--crit);z-index:1;pointer-events:none}
-.cap b{position:absolute;right:4px;top:-17px;font:600 11px var(--mono);color:var(--crit);background:var(--bg);padding:0 3px}
-.hbase{position:absolute;left:0;right:0;bottom:20px;border-top:1px solid var(--line2)}
-.sec-h .nm{font-weight:600;font-size:13px;background:var(--s1)}.sec-h .tr{background:var(--s1);min-height:30px}
+.hol i{position:absolute;top:56px;left:50%;transform:translateX(-50%) rotate(-90deg);transform-origin:center;font-style:normal;font-size:10px;color:var(--dim);white-space:nowrap}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);z-index:3;pointer-events:none}
+.today b{position:absolute;top:6px;left:50%;transform:translateX(-50%);font:600 11px var(--sans);color:#fff;background:var(--acc);border-radius:10px;padding:2px 8px;white-space:nowrap;z-index:6}
+svg.arrows{position:absolute;left:var(--lw);top:0;pointer-events:none;z-index:1;overflow:visible}
+svg.arrows path{fill:none;stroke:var(--line2);stroke-width:1.4}
+svg.arrows path.c{stroke:var(--crit);stroke-width:1.8;opacity:.85}
+.bar{position:absolute;top:50%;height:24px;margin-top:-12px;border-radius:12px;background:var(--c);z-index:2;cursor:pointer;border:0;padding:0 8px;min-height:0;display:flex;align-items:center;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.bar.crit{outline:2px solid var(--crit);outline-offset:2px}
+.bar.done{background:color-mix(in srgb,var(--c) 45%,var(--card))}
+.bar.est{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 45%,var(--card)) 0 4px,color-mix(in srgb,var(--c) 20%,var(--card)) 4px 8px)}
+.bar.open{-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.bar.ext{background:color-mix(in srgb,var(--c) 10%,var(--card));border:1.5px dashed var(--c);box-shadow:none;color:var(--c)}
+.bar.wait{background:var(--s1);border:1.5px dotted var(--line2);box-shadow:none;color:var(--mut)}
+.bar svg.i{width:14px;height:14px;stroke-width:2.4}
+.bar.done svg.i,.bar.est svg.i{color:var(--ink)}
+.sum{position:absolute;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:color-mix(in srgb,var(--c) 25%,var(--card));overflow:hidden;z-index:2}
+.sum b{display:block;height:100%;background:var(--c)}
+.ms{position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;transform:translateX(-9px) rotate(45deg);border-radius:4px;background:var(--c);z-index:2;cursor:pointer;border:2px solid var(--card);padding:0;min-height:0;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.ms.crit{outline:2px solid var(--crit);outline-offset:1px}
+.ms.done{background:#8d8d8d}
+.bar::after,.ms::after{content:"";position:absolute;inset:-10px -3px}
+.lbl{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;color:var(--mut);white-space:nowrap;pointer-events:none;z-index:2;padding-left:8px;display:flex;align-items:center;gap:6px}
+.lbl .ct{font-size:10.5px;font-weight:600;color:var(--crit);background:var(--critbg);border-radius:8px;padding:0 6px}
+.blb{position:absolute;top:calc(50% + 15px);height:3px;border-radius:2px;background:var(--dim);opacity:.6;z-index:1}
+.blm{position:absolute;top:calc(50% + 12px);width:7px;height:7px;transform:translateX(-3.5px) rotate(45deg);border:1.5px solid var(--dim)}
+/* histogram */
+.row.sep .nm,.row.sep .tr{min-height:48px;background:var(--s1);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.row.sep .nm{font-weight:600;font-size:14px;gap:8px}
+.row.hrow .tr{height:132px}
+.row.hrow .nm{flex-direction:row;align-items:center;gap:10px;min-height:132px}
+.row.hrow .nm i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+.row.hrow .nm .tx{display:flex;flex-direction:column;line-height:1.25}
+.row.hrow .nm b{font-weight:600;font-size:14px}.row.hrow .nm span{font-size:12px;color:var(--mut)}
+.row.hrow+.row.hrow{border-top:1px solid var(--line)}
+.hb{position:absolute;bottom:22px;cursor:pointer;border-radius:6px 6px 2px 2px;border:0;padding:0;min-height:0;z-index:2;opacity:.92}
+.hb:hover{opacity:1}
+.hb.over{background:repeating-linear-gradient(135deg,var(--hum) 0 5px,var(--crit) 5px 10px)!important}
+.hb.past{opacity:.4}
+.hv{position:absolute;font:600 11.5px var(--sans);color:var(--ink);white-space:nowrap;pointer-events:none;transform:translateX(-50%);z-index:3;background:var(--card);border-radius:6px;padding:0 4px}
+.capz{position:absolute;left:0;right:0;bottom:22px;background:var(--capbg);border-top:1.5px dashed var(--hum);z-index:1;pointer-events:none}
+.capz b{position:absolute;right:8px;top:-20px;font:600 11px var(--sans);color:var(--hum);background:var(--card);border-radius:6px;padding:1px 6px}
+.hbase{position:absolute;left:0;right:0;bottom:22px;border-top:1px solid var(--line2)}
+/* risks */
+.risks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:4px 20px 20px}
+.risk{display:flex;gap:12px;padding:14px;border-radius:12px;background:var(--s1);font-size:14px}
+.risk i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;color:#fff}
+.risk b{display:block;font-weight:600;margin-bottom:2px;font-size:14.5px}
+@media(max-width:820px){.risks{grid-template-columns:minmax(0,1fr)}}
 /* sheet */
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:2px solid var(--acc);box-shadow:0 -8px 24px rgba(0,0,0,.18);max-height:70vh;overflow:auto;transform:translateY(105%);transition:transform .2s;padding:0 0 env(safe-area-inset-bottom)}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);max-height:72vh;overflow:auto;transform:translateY(105%);transition:transform .22s ease;padding-bottom:env(safe-area-inset-bottom)}
 .sheet.on{transform:none}
-.sheet .wrap{padding-top:14px;padding-bottom:18px}
-.sheet h3{margin:0 0 4px;font-size:18px;font-weight:600;padding-right:56px}
-.sheet .x{position:absolute;right:8px;top:8px;width:44px;padding:0}
-.sheet dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:12px 0 0;font-size:14px}
+.sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line2);margin:10px auto 0}
+.sheet .wrap{padding-top:8px;padding-bottom:22px;max-width:760px}
+.sheet h3{margin:0 0 4px;font-size:19px;font-weight:600;padding-right:56px;display:flex;align-items:center;gap:10px}
+.sheet h3 .sw{width:12px;height:12px;border-radius:50%;flex:none}
+.sheet .x{position:absolute;right:12px;top:14px;width:40px;height:40px;border-radius:20px;border:0;background:var(--s1);color:var(--ink);font-size:16px;cursor:pointer}
+.sheet dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:12px 0 0;font-size:14px}
 .sheet dt{color:var(--mut)}.sheet dd{margin:0}
-.sheet p{margin:8px 0 0;font-size:14px;color:var(--mut);max-width:80ch}
+.sheet p{margin:10px 0 0;font-size:14px;color:var(--mut);max-width:80ch}
+.effrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.effrow span{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 10px;border-radius:14px;background:var(--s1)}
+.effrow span i{width:8px;height:8px;border-radius:50%}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
 /* premissas */
-.form{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:0 0 12px}
-.form label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
-input,select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:0;border-bottom:1px solid var(--line2);background:var(--s1);color:var(--ink);border-radius:0}
-input[type=number]{width:84px}
+.form{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end;padding:4px 20px 14px}
+.form label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:6px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line2);background:var(--card);color:var(--ink);border-radius:10px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.step button{width:36px;min-height:40px;border:0;background:var(--s1);color:var(--ink);font-size:18px;cursor:pointer}
+.step input{width:56px;border:0;border-radius:0;text-align:center;min-height:40px;padding:0}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line2);padding:8px 10px;background:var(--s1)}
-td{border-bottom:1px solid var(--line);padding:6px 10px;vertical-align:middle}
+th{text-align:left;font-weight:600;font-size:12.5px;color:var(--mut);border-bottom:1px solid var(--line);padding:10px 12px;background:var(--s1)}
+td{border-bottom:1px solid var(--line);padding:8px 12px;vertical-align:middle}
 td.num,th.num{text-align:right;font-family:var(--mono);font-size:13px;white-space:nowrap}
-tr.cr td:first-child{box-shadow:inset 3px 0 var(--crit)}
-.note{font-size:13px;color:var(--mut);margin:10px 0 0}
-details{margin:14px 0 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--acc)}
+td .pn{display:flex;align-items:center;gap:8px}td .pn i{width:8px;height:8px;border-radius:50%;flex:none}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:10px;padding:1px 8px}
+.pill.c{background:var(--critbg);color:var(--crit)}.pill.s{background:var(--okbg);color:var(--ok)}
+.note{font-size:13px;color:var(--mut);margin:10px 20px 18px}
+details{padding:0 20px 16px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--acc)}
 .scroll{overflow-x:auto}
-.risks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.risks div{background:var(--bg);padding:14px 16px;font-size:14.5px}
-.risks b{display:block;font-weight:600;margin-bottom:2px}
-@media(max-width:820px){.risks{grid-template-columns:minmax(0,1fr)}}
-footer{color:var(--dim);font-size:13px;padding:28px 0 90px}
-@media(max-width:600px){:root{--lw:150px;--dw:11px}.nm{font-size:12.5px}.row.task .nm small{display:none}.row.task .nm{padding-left:14px}
-table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+footer{color:var(--dim);font-size:13px;padding:8px 0 90px}
+@media(max-width:600px){:root{--lw:156px;--dw:12px}.row.task .nm .m{display:none}.row.task .nm{padding-left:14px}.row.task .nm .t{font-size:12.5px}.row.grp .nm .t{font-size:13px}.mini{display:none}.row.hrow .nm i{display:none}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="top"><div class="wrap"><b>Fábrica Autônoma Transmídia</b><span>Cronograma · linha de base de 11/12/2026</span><a class="plink" id="plink" href="#">Painel O&amp;M</a></div></header>
-<main class="wrap">
+<div class="top"><div class="wrap"><span class="logo" aria-hidden="true"></span><b>Fábrica Autônoma Transmídia</b><span>Cronograma · linha de base de 11/12/2026</span><a class="plink" id="plink" href="#">Painel O&amp;M</a></div></div>
+<section class="hero"><div class="wrap">
 <h1 id="headline">Cronograma do projeto</h1>
-<p class="lead" id="lead">Datas concluídas vêm do histórico do GitHub. As durações daqui para a frente são estimativas aprovadas como linha de base em 11/12/2026. Se você mudar uma premissa, a barra fina cinza mostra onde a etapa estava na linha de base.</p>
+<p class="lead">Datas concluídas vêm do histórico do GitHub. As durações daqui para a frente são estimativas aprovadas como linha de base em 11/12/2026.</p>
+<div class="jour" id="jour"></div>
+</div></section>
+<main class="wrap">
 <div class="kpis" id="kpis"></div>
 
-<h2>Gantt com caminho crítico</h2>
-<p class="sub">Toque numa barra para ver datas, folga, dependências e esforço. Toque no nome de uma fase para abrir ou fechar as etapas. O histograma de recursos fica logo abaixo, na mesma linha do tempo.</p>
-<div class="legend">
-<span><i class="lg-done"></i>Concluído (data no GitHub)</span><span><i class="lg-est"></i>Concluído (data estimada)</span>
-<span><i class="lg-plan"></i>Planejado</span><span><i class="lg-crit"></i>Caminho crítico</span>
-<span><i class="lg-ext"></i>Externo, a confirmar</span><span><i class="lg-ms"></i>Marco ou portão</span>
-<span><i class="lg-bl"></i>Linha de base (só quando muda)</span><span><i class="lg-hol"></i>Feriado</span><span><i class="lg-today"></i>Hoje</span></div>
-<div class="tools"><button type="button" id="openAll">Abrir todas as fases</button><button type="button" id="closeAll">Só as fases</button><button type="button" id="goToday">Ir para hoje</button></div>
-<div class="tlbox"><div class="tl" id="tl"><div class="tlin" id="tlin"></div></div></div>
+<section class="card">
+<div class="hd"><h2>Gantt do projeto</h2><p class="sub">Toque numa barra para ver datas, folga e esforço. Toque numa fase para abrir ou fechar as etapas. As setas mostram o que depende do quê, em vermelho no caminho crítico.</p></div>
+<div class="bar-tools"><button type="button" class="chip" id="openAll">Abrir todas as fases</button><button type="button" class="chip" id="closeAll">Só as fases</button><button type="button" class="chip pri" id="goToday">Ir para hoje</button></div>
+<div class="legend" id="legend"></div>
+<div class="tl" id="tl"><div class="tlin" id="tlin"></div></div>
+</section>
 
-<h2>O que pode atrasar</h2>
-<p class="sub">Cada portão que não passar de primeira volta a etapa anterior. Estes são os pontos com mais chance de mexer na data final.</p>
+<section class="card">
+<div class="hd"><h2>O que pode atrasar</h2><p class="sub">Cada portão que não passar de primeira volta a etapa anterior. Estes são os pontos com mais chance de mexer na data final.</p></div>
 <div class="risks" id="risks"></div>
+</section>
 
-<h2>Recursos por semana</h2>
-<p class="sub">A mesma soma do histograma acima, em tabela. As Fases 1 e 2 ficam de fora porque o início delas não está registrado. O esforço de cada etapa foi espalhado igualmente pelos dias dela; nos estágios da Fase 5 ele vem do esforço por episódio da operação (M1 a M8) vezes o número de episódios.</p>
-<details><summary>Ver tabela por semana</summary><div class="scroll"><table id="wtab"></table></div></details>
-
-<h2>Premissas (edite e o cronograma recalcula)</h2>
-<p class="sub">Os valores ficam salvos só neste navegador. Use Copiar premissas para me mandar o que você mudou.</p>
+<section class="card">
+<div class="hd"><h2>Premissas</h2><p class="sub">Mude uma duração e tudo recalcula. Os valores ficam salvos só neste navegador; use Copiar premissas para me mandar o que mudou.</p></div>
 <div class="form">
 <label>Início do que falta<input type="date" id="anchor"></label>
-<label>Episódios por semana<input type="number" id="epw" min="1" max="7" step="1"></label>
-<label>Horas suas por semana<input type="number" id="cap" min="1" max="40" step="0.5"></label>
+<label>Episódios por semana<input type="number" id="epw" min="1" max="7" step="1" style="width:110px"></label>
+<label>Suas horas por semana<input type="number" id="cap" min="1" max="40" step="0.5" style="width:110px"></label>
 <label>Transmídia (trilho C)<select id="trans"><option value="par">Em paralelo, depois do piloto (mestre)</option><option value="seq">Depois do Estágio 3 (subfluxo F5)</option></select></label>
 </div>
-<div class="tools"><button type="button" id="reset">Restaurar estimativa</button><button type="button" class="pri" id="copy">Copiar premissas</button><span id="copied" class="note" aria-live="polite"></span></div>
-<table class="stack" id="ptab"></table>
-<p class="note">Dias corridos. Os feriados de Natal e Ano-Novo aparecem sombreados, mas não foram descontados das durações.</p>
+<div class="bar-tools"><button type="button" class="chip" id="reset">Restaurar linha de base</button><button type="button" class="chip pri" id="copy">Copiar premissas</button><span id="copied" class="sub" aria-live="polite"></span></div>
+<div class="scroll"><table class="stack" id="ptab"></table></div>
+<p class="note">Dias corridos. Natal e Ano-Novo aparecem sombreados, mas não foram descontados das durações.</p>
+<details><summary>Ver recursos por semana em tabela</summary><div class="scroll"><table id="wtab"></table></div></details>
+</section>
 </main>
-<footer class="wrap">Fontes: dados do painel O&amp;M v17 (etapas, dependências e esforço por caixa), histórico do repositório fabrica-transmidia (datas reais) e Docs/09 §7 (testes da Semana 1). Esforço em Claude = fração de uma janela de 5 h do Claude Pro; em Antigravity = fração de uma cota do plano Pro; custo em R$ como no painel.</footer>
+<footer class="wrap">Fontes: dados do painel O&amp;M (etapas, dependências e esforço por caixa), histórico do repositório fabrica-transmidia (datas reais) e Docs/09 §7 (testes da Semana 1). Claude = fração de uma janela de 5 h do Claude Pro; Antigravity = fração de uma cota do plano Pro; custo em R$ como no painel. As Fases 1 e 2 ficam fora do histograma porque o início delas não está registrado.</footer>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="false" aria-labelledby="sh-t"><div class="wrap"><button type="button" class="x" id="shx" aria-label="Fechar">✕</button><h3 id="sh-t"></h3><div id="sh-b"></div></div></div>
 
 <script>
 {
-const D={"anchor":"2026-12-12","minEnd":"2027-01-31","groups":[{"id":"F1","name":"Fase 1 · Descoberta e Camada 0","color":"#0f62fe"},{"id":"F2","name":"Fase 2 · Retenção e engenharia","color":"#8a3ffc"},{"id":"F3","name":"Fase 3 · MVP (Sprints 1 a 6)","color":"#007d79"},{"id":"F4","name":"Fase 4 · Go-live e Piloto #1","color":"#b28600"},{"id":"F5","name":"Fase 5 · Graduação até 100% autônoma","color":"#da1e28"}],"tasks":[{"id":"F1","ph":"F1","name":"Docs 01 a 07 (Camada 0)","st":"done","end":"2026-12-07","src":"C-F1","eff":[65,10,120,0],"short":"até 07/12","note":"Os documentos chegaram ao GitHub em 07/12 às 23:33. A data de início não está registrada."},{"id":"F2","ph":"F2","name":"Docs 08, 09 e AGENTS.md","st":"done","end":"2026-12-07","src":"C-F2","eff":[85,15,90,0],"short":"até 07/12","note":"Enviados ao GitHub junto com a Fase 1, em 07/12. Início não registrado."},{"id":"GARQ","ph":"F2","kind":"ms","name":"Portão de arquitetura congelada","st":"done","end":"2026-12-07","src":"C-DEC1","eff":[0,4,5,0]},{"id":"S12","ph":"F3","name":"Sprints 1 e 2 · domínio e validadores","st":"done","start":"2026-12-08","end":"2026-12-08","time":"00:06 às 00:19","src":"F3-1","eff":[30,42,25,0]},{"id":"S3","ph":"F3","name":"Sprint 3 · orquestrador e FinOps","st":"done","start":"2026-12-08","end":"2026-12-08","time":"até 08:43","src":"F3-2","eff":[30,42,25,0]},{"id":"S4","ph":"F3","name":"Sprint 4 · nós M1–M8 e agentes","st":"done","start":"2026-12-08","end":"2026-12-08","time":"4A às 09:13, 4B às 11:03","src":"F3-3","eff":[30,42,25,0]},{"id":"S5","ph":"F3","name":"Sprint 5 · motores de áudio e vídeo","st":"done","start":"2026-12-08","end":"2026-12-08","time":"até 11:59","src":"F3-4","eff":[30,42,25,0]},{"id":"S6","ph":"F3","name":"Sprint 6 · Instagram e UI HITL","st":"done","start":"2026-12-08","end":"2026-12-08","time":"até 14:57","src":"F3-5","eff":[30,42,25,0]},{"id":"MVP","ph":"F3","kind":"ms","name":"Tag v0.1.0-mvp (119 testes)","st":"done","end":"2026-12-08","src":"F3-DEC","eff":[30,42,25,0]},{"id":"INFRA","ph":"F4","name":"Infra do Mac Mini e credenciais (trilho A)","st":"done","estd":true,"start":"2026-12-09","end":"2026-12-11","src":"C-INFRA","eff":[8,8,30,5],"short":"feito, data estimada","note":"Pronta antes do diagnóstico, que rodou no Mac Mini. Os dias exatos não estão registrados."},{"id":"DIAG","ph":"F4","name":"Diagnóstico dos 3 bugs do week1_probe","st":"done","estd":true,"start":"2026-12-10","end":"2026-12-11","src":"F4-1","eff":[12,25,20,10],"short":"feito, data estimada"},{"id":"FIX","ph":"F4","name":"Correção do week1_probe (P-12)","st":"done","start":"2026-12-11","end":"2026-12-11","time":"publicada às 19:14","src":"F4-2","eff":[12,25,20,10],"note":"O STATUS.md do repositório registra a correção como concluída e publicada. O painel v17 ainda mostra esta caixa como o passo atual."},{"id":"T43","ph":"F4","name":"Rodar os 6 testes da Semana 1","st":"plan","dur":7,"deps":[["FIX","FS",0]],"src":"F4-3","eff":[12,25,20,10],"why":"O Docs/09 chama esta etapa de Semana 1: tarifa real, keyframe com referências, crédito GCP, voz PT-BR, Instagram e calibração de 20 quadros. Custo previsto abaixo de US$ 2."},{"id":"META","ph":"F4","kind":"ext","name":"App Review da Meta (externo)","st":"plan","dur":14,"deps":[["T43","SS",2]],"src":"F4-3 (teste 5)","eff":[0,0,30,0],"why":"O prazo da Meta não está registrado. 14 dias é uma estimativa folgada; confirme quando enviar o pedido."},{"id":"CANON","ph":"F4","name":"Curadoria do Livro 01 e 4 ativos (trilho B)","st":"plan","dur":7,"deps":[["GARQ","FS",0]],"src":"C-CANON-PREP","eff":[8,8,30,5],"why":"Não achei registro de quanto já foi feito. Se já estiver pronta, ponha 0 dias."},{"id":"G6","ph":"F4","kind":"ms","name":"Portão: 6 de 6 testes verdes","st":"plan","deps":[["T43","FS",0]],"src":"F4-DEC","eff":[12,25,20,10]},{"id":"CUSTO","ph":"F4","kind":"ms","name":"Você aprova o custo do Piloto #1","st":"plan","deps":[["G6","FS",0]],"src":"C-DEC2 (FinOps)","eff":[0,0,15,0],"note":"Marco que acrescentei: o piloto A/B pode passar dos US$ 10 combinados até o piloto, e a tarifa real só sai nos testes."},{"id":"LOCK","ph":"F4","name":"Congelar o canon.json do Livro 01 (T-04)","st":"plan","dur":2,"deps":[["G6","FS",0],["CANON","FS",0]],"src":"F4-4","eff":[12,25,20,10],"why":"Sua aprovação dos 4 ativos canônicos e o congelamento em Git."},{"id":"PIL","ph":"F4","name":"Rodar o Piloto #1 A/B","st":"plan","dur":5,"deps":[["LOCK","FS",0],["CUSTO","FS",0]],"src":"F4-5","eff":[12,25,20,75],"why":"Dois episódios, um com flow_dropzone e outro com gemini_api, cada um passando por M1 a M8 com suas aprovações."},{"id":"DOS","ph":"F4","name":"Dossiê do piloto A/B","st":"plan","dur":1,"deps":[["PIL","FS",0]],"src":"F4-DOC","eff":[12,25,20,10],"why":"Relatório de custo real, qualidade G-03 e comparação dos dois modos."},{"id":"M72","ph":"F4","kind":"wait","name":"Esperar 72 h de métricas do Instagram","st":"plan","dur":3,"deps":[["PIL","FS",0]],"src":"M8-3","eff":[0,0,0,0],"why":"O portão do piloto também olha a retenção inicial, que só aparece nos Insights depois de publicar."},{"id":"GPIL","ph":"F4","kind":"ms","name":"Portão do piloto: go-live","st":"plan","deps":[["DOS","FS",0],["M72","FS",0]],"src":"C-DEC2","eff":[0,4,5,0]},{"id":"E1","ph":"F5","name":"Estágio 1 · você aprova T-04, T-06 e T-31","st":"plan","dur":21,"prof":"s1","deps":[["GPIL","FS",0],["META","FS",0]],"src":"F5-1 + operação M1–M8","why":"Critério 1→2: 5 episódios aprovados de primeira, Shadow Critic ≥ 90% e retenção de 3 s ≥ 60%. A 2 por semana, 5 episódios levam cerca de 2,5 semanas, mais as métricas."},{"id":"C12","ph":"F5","kind":"ms","name":"Critério 1→2 atingido","st":"plan","deps":[["E1","FS",0]],"src":"F5-DEC1","eff":[10,10,12,30]},{"id":"E2","ph":"F5","name":"Estágio 2 · você só aprova o T-31","st":"plan","dur":21,"prof":"s2","deps":[["C12","FS",0]],"src":"F5-2 + operação M1–M8","why":"Critério 2→3: 5 aprovações T-31 seguidas sem nenhuma falha de QC escapar."},{"id":"C23","ph":"F5","kind":"ms","name":"Critério 2→3 atingido","st":"plan","deps":[["E2","FS",0]],"src":"F5-DEC2","eff":[10,10,12,30]},{"id":"E3","ph":"F5","name":"Estágio 3 · 100% autônomo (estabilização)","st":"plan","dur":14,"prof":"s3","deps":[["C23","FS",0]],"src":"F5-3 + operação M1–M8","why":"Duas semanas rodando sozinha, com o Circuit Breaker armado, antes de considerar a fábrica pronta."},{"id":"TRANS","ph":"F5","name":"Transmídia read-only (trilho C)","st":"plan","dur":28,"deps":[["GPIL","FS",0]],"src":"C-TRANS / F5-4","eff":[5,10,10,5],"why":"Sem estimativa registrada. O mestre põe este trilho em paralelo depois do piloto; o subfluxo F5 põe depois do Estágio 3. Dá para trocar nas premissas."},{"id":"FIM","ph":"F5","kind":"ms","name":"Fábrica 100% autônoma","st":"plan","deps":[["E3","FS",0],["TRANS","FS",0]],"src":"C-END","eff":[0,0,0,0]}],"prof":{"s1":[16,60,75,67],"s2":[16,60,26,125],"s3":[16,60,16,125]},"baseline":{"T43":["2026-12-12","2026-12-19"],"META":["2026-12-14","2026-12-28"],"CANON":["2026-12-12","2026-12-19"],"G6":["2026-12-19","2026-12-19"],"CUSTO":["2026-12-19","2026-12-19"],"LOCK":["2026-12-19","2026-12-21"],"PIL":["2026-12-21","2026-12-26"],"DOS":["2026-12-26","2026-12-27"],"M72":["2026-12-26","2026-12-29"],"GPIL":["2026-12-29","2026-12-29"],"E1":["2026-12-29","2027-01-19"],"C12":["2027-01-19","2027-01-19"],"E2":["2027-01-19","2027-02-09"],"C23":["2027-02-09","2027-02-09"],"E3":["2027-02-09","2027-02-23"],"TRANS":["2026-12-29","2027-01-26"],"FIM":["2027-02-23","2027-02-23"]},"panelUrl":"https://claude.ai/artifact/VeLpo4KXBj4QPA2Hi2rfBJ"};
+const D={"anchor":"2026-12-12","minEnd":"2027-01-31","groups":[{"id":"F1","name":"Fase 1 · Descoberta e Camada 0","short":"Descoberta","color":"#4589ff"},{"id":"F2","name":"Fase 2 · Retenção e engenharia","short":"Engenharia","color":"#8a3ffc"},{"id":"F3","name":"Fase 3 · MVP (Sprints 1 a 6)","short":"MVP","color":"#009d9a"},{"id":"F4","name":"Fase 4 · Go-live e Piloto #1","short":"Piloto","color":"#e8a700"},{"id":"F5","name":"Fase 5 · Graduação até 100% autônoma","short":"Autonomia","color":"#ee5396"}],"tasks":[{"id":"F1","ph":"F1","name":"Docs 01 a 07 (Camada 0)","st":"done","end":"2026-12-07","src":"C-F1","eff":[65,10,120,0],"short":"até 07/12","note":"Os documentos chegaram ao GitHub em 07/12 às 23:33. A data de início não está registrada."},{"id":"F2","ph":"F2","name":"Docs 08, 09 e AGENTS.md","st":"done","end":"2026-12-07","src":"C-F2","eff":[85,15,90,0],"short":"até 07/12","note":"Enviados ao GitHub junto com a Fase 1, em 07/12. Início não registrado."},{"id":"GARQ","ph":"F2","kind":"ms","name":"Portão de arquitetura congelada","st":"done","end":"2026-12-07","src":"C-DEC1","eff":[0,4,5,0]},{"id":"S12","ph":"F3","name":"Sprints 1 e 2 · domínio e validadores","st":"done","start":"2026-12-08","end":"2026-12-08","time":"00:06 às 00:19","src":"F3-1","eff":[30,42,25,0]},{"id":"S3","ph":"F3","name":"Sprint 3 · orquestrador e FinOps","st":"done","start":"2026-12-08","end":"2026-12-08","time":"até 08:43","src":"F3-2","eff":[30,42,25,0]},{"id":"S4","ph":"F3","name":"Sprint 4 · nós M1–M8 e agentes","st":"done","start":"2026-12-08","end":"2026-12-08","time":"4A às 09:13, 4B às 11:03","src":"F3-3","eff":[30,42,25,0]},{"id":"S5","ph":"F3","name":"Sprint 5 · motores de áudio e vídeo","st":"done","start":"2026-12-08","end":"2026-12-08","time":"até 11:59","src":"F3-4","eff":[30,42,25,0]},{"id":"S6","ph":"F3","name":"Sprint 6 · Instagram e UI HITL","st":"done","start":"2026-12-08","end":"2026-12-08","time":"até 14:57","src":"F3-5","eff":[30,42,25,0]},{"id":"MVP","ph":"F3","kind":"ms","name":"Tag v0.1.0-mvp (119 testes)","st":"done","end":"2026-12-08","src":"F3-DEC","eff":[30,42,25,0]},{"id":"INFRA","ph":"F4","name":"Infra do Mac Mini e credenciais (trilho A)","st":"done","estd":true,"start":"2026-12-09","end":"2026-12-11","src":"C-INFRA","eff":[8,8,30,5],"short":"feito, data estimada","note":"Pronta antes do diagnóstico, que rodou no Mac Mini. Os dias exatos não estão registrados."},{"id":"DIAG","ph":"F4","name":"Diagnóstico dos 3 bugs do week1_probe","st":"done","estd":true,"start":"2026-12-10","end":"2026-12-11","src":"F4-1","eff":[12,25,20,10],"short":"feito, data estimada"},{"id":"FIX","ph":"F4","name":"Correção do week1_probe (P-12)","st":"done","start":"2026-12-11","end":"2026-12-11","time":"publicada às 19:14","src":"F4-2","eff":[12,25,20,10],"note":"O STATUS.md do repositório registra a correção como concluída e publicada. O painel v17 ainda mostra esta caixa como o passo atual."},{"id":"T43","ph":"F4","name":"Rodar os 6 testes da Semana 1","st":"plan","dur":7,"deps":[["FIX","FS",0]],"src":"F4-3","eff":[12,25,20,10],"why":"O Docs/09 chama esta etapa de Semana 1: tarifa real, keyframe com referências, crédito GCP, voz PT-BR, Instagram e calibração de 20 quadros. Custo previsto abaixo de US$ 2."},{"id":"META","ph":"F4","kind":"ext","name":"App Review da Meta (externo)","st":"plan","dur":14,"deps":[["T43","SS",2]],"src":"F4-3 (teste 5)","eff":[0,0,30,0],"why":"O prazo da Meta não está registrado. 14 dias é uma estimativa folgada; confirme quando enviar o pedido."},{"id":"CANON","ph":"F4","name":"Curadoria do Livro 01 e 4 ativos (trilho B)","st":"plan","dur":7,"deps":[["GARQ","FS",0]],"src":"C-CANON-PREP","eff":[8,8,30,5],"why":"Não achei registro de quanto já foi feito. Se já estiver pronta, ponha 0 dias."},{"id":"G6","ph":"F4","kind":"ms","name":"Portão: 6 de 6 testes verdes","st":"plan","deps":[["T43","FS",0]],"src":"F4-DEC","eff":[12,25,20,10]},{"id":"CUSTO","ph":"F4","kind":"ms","name":"Você aprova o custo do Piloto #1","st":"plan","deps":[["G6","FS",0]],"src":"C-DEC2 (FinOps)","eff":[0,0,15,0],"note":"Marco que acrescentei: o piloto A/B pode passar dos US$ 10 combinados até o piloto, e a tarifa real só sai nos testes."},{"id":"LOCK","ph":"F4","name":"Congelar o canon.json do Livro 01 (T-04)","st":"plan","dur":2,"deps":[["G6","FS",0],["CANON","FS",0]],"src":"F4-4","eff":[12,25,20,10],"why":"Sua aprovação dos 4 ativos canônicos e o congelamento em Git."},{"id":"PIL","ph":"F4","name":"Rodar o Piloto #1 A/B","st":"plan","dur":5,"deps":[["LOCK","FS",0],["CUSTO","FS",0]],"src":"F4-5","eff":[12,25,20,75],"why":"Dois episódios, um com flow_dropzone e outro com gemini_api, cada um passando por M1 a M8 com suas aprovações."},{"id":"DOS","ph":"F4","name":"Dossiê do piloto A/B","st":"plan","dur":1,"deps":[["PIL","FS",0]],"src":"F4-DOC","eff":[12,25,20,10],"why":"Relatório de custo real, qualidade G-03 e comparação dos dois modos."},{"id":"M72","ph":"F4","kind":"wait","name":"Esperar 72 h de métricas do Instagram","st":"plan","dur":3,"deps":[["PIL","FS",0]],"src":"M8-3","eff":[0,0,0,0],"why":"O portão do piloto também olha a retenção inicial, que só aparece nos Insights depois de publicar."},{"id":"GPIL","ph":"F4","kind":"ms","name":"Portão do piloto: go-live","st":"plan","deps":[["DOS","FS",0],["M72","FS",0]],"src":"C-DEC2","eff":[0,4,5,0]},{"id":"E1","ph":"F5","name":"Estágio 1 · você aprova T-04, T-06 e T-31","st":"plan","dur":21,"prof":"s1","deps":[["GPIL","FS",0],["META","FS",0]],"src":"F5-1 + operação M1–M8","why":"Critério 1→2: 5 episódios aprovados de primeira, Shadow Critic ≥ 90% e retenção de 3 s ≥ 60%. A 2 por semana, 5 episódios levam cerca de 2,5 semanas, mais as métricas."},{"id":"C12","ph":"F5","kind":"ms","name":"Critério 1→2 atingido","st":"plan","deps":[["E1","FS",0]],"src":"F5-DEC1","eff":[10,10,12,30]},{"id":"E2","ph":"F5","name":"Estágio 2 · você só aprova o T-31","st":"plan","dur":21,"prof":"s2","deps":[["C12","FS",0]],"src":"F5-2 + operação M1–M8","why":"Critério 2→3: 5 aprovações T-31 seguidas sem nenhuma falha de QC escapar."},{"id":"C23","ph":"F5","kind":"ms","name":"Critério 2→3 atingido","st":"plan","deps":[["E2","FS",0]],"src":"F5-DEC2","eff":[10,10,12,30]},{"id":"E3","ph":"F5","name":"Estágio 3 · 100% autônomo (estabilização)","st":"plan","dur":14,"prof":"s3","deps":[["C23","FS",0]],"src":"F5-3 + operação M1–M8","why":"Duas semanas rodando sozinha, com o Circuit Breaker armado, antes de considerar a fábrica pronta."},{"id":"TRANS","ph":"F5","name":"Transmídia read-only (trilho C)","st":"plan","dur":28,"deps":[["GPIL","FS",0]],"src":"C-TRANS / F5-4","eff":[5,10,10,5],"why":"Sem estimativa registrada. O mestre põe este trilho em paralelo depois do piloto; o subfluxo F5 põe depois do Estágio 3. Dá para trocar nas premissas."},{"id":"FIM","ph":"F5","kind":"ms","name":"Fábrica 100% autônoma","st":"plan","deps":[["E3","FS",0],["TRANS","FS",0]],"src":"C-END","eff":[0,0,0,0]}],"prof":{"s1":[16,60,75,67],"s2":[16,60,26,125],"s3":[16,60,16,125]},"baseline":{"T43":["2026-12-12","2026-12-19"],"META":["2026-12-14","2026-12-28"],"CANON":["2026-12-12","2026-12-19"],"G6":["2026-12-19","2026-12-19"],"CUSTO":["2026-12-19","2026-12-19"],"LOCK":["2026-12-19","2026-12-21"],"PIL":["2026-12-21","2026-12-26"],"DOS":["2026-12-26","2026-12-27"],"M72":["2026-12-26","2026-12-29"],"GPIL":["2026-12-29","2026-12-29"],"E1":["2026-12-29","2027-01-19"],"C12":["2027-01-19","2027-01-19"],"E2":["2027-01-19","2027-02-09"],"C23":["2027-02-09","2027-02-09"],"E3":["2027-02-09","2027-02-23"],"TRANS":["2026-12-29","2027-01-26"],"FIM":["2027-02-23","2027-02-23"]},"panelUrl":"https://claude.ai/artifact/VeLpo4KXBj4QPA2Hi2rfBJ"};
 {const a=document.getElementById('plink');a.href=/github\.io$/.test(location.hostname)?'../painel/':D.panelUrl;}
+const IC={
+check:'<path d="M5 12.5l4.2 4.2L19 7"/>',flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+cal:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-3.6 3.8-5.5 7-5.5s6 1.9 7 5.5"/>',
+coin:'<circle cx="12" cy="12" r="8"/><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.6-1.2-1.6 0-2.6.8-2.6 2s1 1.6 2.6 2 2.8.9 2.8 2.1-1.2 2-2.8 2c-1.2 0-2.2-.5-2.8-1.3M12 6.5v11"/>',
+bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>',
+alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5v.01"/>',layers:'<path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/>',
+spark:'<path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/>'};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const MON=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const WD=['dom','seg','ter','qua','qui','sex','sáb'];
-const BASE=Date.UTC(2026,10,30); // segunda, 30/nov/2026
-const DAY=864e5;
+const BASE=Date.UTC(2026,10,30);const DAY=864e5;
 const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-BASE)/DAY)};
 const dt=n=>new Date(BASE+n*DAY);
 const iso=n=>dt(n).toISOString().slice(0,10);
@@ -186,7 +264,9 @@ const fdl=n=>{const x=dt(n);return WD[x.getUTCDay()]+', '+x.getUTCDate()+' '+MON
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const now=new Date();const TODAY=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-BASE)/DAY);
-const HOL=[['2026-12-24','2026-12-25'],['2026-12-31','2027-01-01']].map(([a,b])=>[dn(a),dn(b)+1]);
+const HOL=[['2026-12-24','2026-12-25','Natal'],['2026-12-31','2027-01-01','Ano-Novo']].map(([a,b,n])=>[dn(a),dn(b)+1,n]);
+const GROUPS=D.groups;const GC=Object.fromEntries(GROUPS.map(g=>[g.id,g.color]));
+const RES={h:['Horas suas','h por semana','hum','user',1],c:['Claude','janelas de 5 h por semana','cla','bolt',2],a:['Antigravity','cotas Pro por semana','agy','cube',2],r:['Custo','R$ por semana','brl','coin',0]};
 
 const KEY='fabrica_cronograma_v1';
 const DEF={anchor:D.anchor,epw:2,cap:3,trans:'par',dur:Object.fromEntries(D.tasks.filter(t=>t.st==='plan'&&t.kind!=='ms').map(t=>[t.id,t.dur]))};
@@ -194,188 +274,202 @@ let P;try{P=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorag
 let BL=D.baseline;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 const open=new Set(['F4','F5']);
-
 let S={};
 function calc(){
   const T=D.tasks.map(t=>Object.assign({},t,{deps:(t.deps||[]).slice()}));
   const byId=Object.fromEntries(T.map(t=>[t.id,t]));
-  const tr=byId.TRANS,fim=byId.FIM;
-  if(P.trans==='seq'){tr.deps=[['E3','FS',0]];}
+  if(P.trans==='seq')byId.TRANS.deps=[['E3','FS',0]];
   const A=dn(P.anchor);
-  T.forEach(t=>{if(t.st==='plan'&&t.kind!=='ms')t.dur=Math.max(0,Math.round(+P.dur[t.id]||0));});
+  T.forEach(t=>{if(t.st==='plan'&&t.kind!=='ms')t.dur=Math.max(0,Math.round(+P.dur[t.id]||0))});
   for(const t of T){
     if(t.st==='done'){t.es=t.start?dn(t.start):0;t.ef=dn(t.end)+1;if(t.kind==='ms'){t.es=dn(t.end)+1;t.ef=t.es}t.dur=t.ef-t.es;continue}
-    let es=A;
-    for(const[p,ty,lag]of t.deps){const q=byId[p];es=Math.max(es,(ty==='SS'?q.es:q.ef)+(lag||0))}
+    let es=A;for(const[p,ty,lag]of t.deps){const q=byId[p];es=Math.max(es,(ty==='SS'?q.es:q.ef)+(lag||0))}
     t.es=es;t.ef=es+(t.kind==='ms'?0:t.dur);
   }
   const PE=Math.max(...T.map(t=>t.ef));
   const succ={};T.forEach(t=>t.deps.forEach(([p,ty,lag])=>(succ[p]=succ[p]||[]).push([t,ty,lag||0])));
-  for(const t of [...T].reverse()){
-    let lf=PE;
-    for(const[s,ty,lag]of (succ[t.id]||[])){lf=Math.min(lf,ty==='SS'?s.ls-lag+t.dur:s.ls-lag)}
-    t.lf=lf;t.ls=lf-(t.kind==='ms'?0:t.dur);t.slack=t.ls-t.es;
-    t.crit=t.st==='plan'&&t.slack<=0;
-  }
-  // esforço
-  const prof=D.prof;
+  for(const t of [...T].reverse()){let lf=PE;for(const[s,ty,lag]of(succ[t.id]||[]))lf=Math.min(lf,ty==='SS'?s.ls-lag+t.dur:s.ls-lag);t.lf=lf;t.ls=lf-(t.kind==='ms'?0:t.dur);t.slack=t.ls-t.es;t.crit=t.st==='plan'&&t.slack<=0}
+  T.forEach(t=>{if(t.prof){t.eps=Math.max(1,Math.round(t.dur/7*P.epw));t.e=D.prof[t.prof].map(v=>v*t.eps)}else t.e=t.eff?t.eff.slice():[0,0,0,0]});
+  const days=Math.ceil((Math.max(PE,dn(D.minEnd))+12)/7)*7;
+  const W=Array.from({length:days/7},()=>({c:0,a:0,h:0,r:0,hp:0,parts:[]}));
+  const add=(w,t,f)=>{if(!w||!(t.e[0]||t.e[1]||t.e[2]||t.e[3]))return;w.c+=t.e[0]*f/100;w.a+=t.e[1]*f/100;w.h+=t.e[2]*f/60;w.r+=t.e[3]*f;if(t.st==='plan')w.hp+=t.e[2]*f/60;w.parts.push([t,f])};
   T.forEach(t=>{
-    if(t.prof){t.eps=Math.max(1,Math.round(t.dur/7*P.epw));t.e=prof[t.prof].map(v=>v*t.eps)}
-    else t.e=t.eff?t.eff.slice():[0,0,0,0];
-  });
-  const end=Math.max(PE,dn(D.minEnd));
-  const days=Math.ceil((end+10)/7)*7;
-  const nW=days/7;const W=Array.from({length:nW},()=>({c:0,a:0,h:0,r:0,hp:0,parts:[]}));
-  T.forEach(t=>{
-    if(t.st==='done'&&!t.start&&t.kind!=='ms')return; // início não registrado: fica fora do histograma
-    if(t.kind==='ms'||t.dur===0){const w=Math.floor(Math.max(0,t.es)/7);if(W[w])add(W[w],t,1);return}
+    if(t.st==='done'&&!t.start&&t.kind!=='ms')return;
+    if(t.kind==='ms'||t.dur===0){add(W[Math.floor(Math.max(0,t.es)/7)],t,1);return}
     const per={};for(let d=t.es;d<t.ef;d++){const w=Math.floor(d/7);per[w]=(per[w]||0)+1}
-    for(const w in per)if(W[w])add(W[w],t,per[w]/t.dur);
+    for(const w in per)add(W[w],t,per[w]/t.dur);
   });
-  function add(w,t,f){if(!(t.e[0]||t.e[1]||t.e[2]||t.e[3]))return;w.c+=t.e[0]*f/100;w.a+=t.e[1]*f/100;w.h+=t.e[2]*f/60;w.r+=t.e[3]*f;if(t.st==='plan')w.hp+=t.e[2]*f/60;w.parts.push([t,f])}
   S={T,byId,PE,days,W,A};
 }
-
-const GROUPS=D.groups;
 const bl=t=>BL&&BL[t.id]?[dn(BL[t.id][0]),dn(BL[t.id][1])]:null;
 const dev=t=>{const b=bl(t);return b?t.ef-b[1]:0};
-function blBar(t){const b=bl(t);if(!b||t.st!=='plan')return '';if(b[0]===t.es&&b[1]===t.ef)return '';
-  if(t.kind==='ms')return `<span class="blm" style="left:calc(${b[0]} * var(--dw))" title="Linha de base: ${fd(b[0])}"></span>`;
-  return `<span class="blb" style="left:calc(${b[0]} * var(--dw));width:calc(${Math.max(1,b[1]-b[0])} * var(--dw) - 1px)" title="Linha de base: ${fd(b[0])} a ${fd(b[1]-1)}"></span>`}
+const px=n=>`calc(${n} * var(--dw))`;
+function blBar(t){const b=bl(t);if(!b||t.st!=='plan'||(b[0]===t.es&&b[1]===t.ef))return '';
+  if(t.kind==='ms')return `<span class="blm" style="left:${px(b[0])}" title="Linha de base: ${fd(b[0])}"></span>`;
+  return `<span class="blb" style="left:${px(b[0])};width:calc(${Math.max(1,b[1]-b[0])} * var(--dw) - 2px)" title="Linha de base: ${fd(b[0])} a ${fd(b[1]-1)}"></span>`}
 function bar(t){
-  if(t.kind==='ms'){return `<button type="button" title="${esc(t.name+' · '+fd(t.es))}" class="ms ${t.st==='done'?'done':t.crit?'crit':''}" style="left:calc(${t.es} * var(--dw))" data-id="${t.id}" aria-label="${esc(t.name)}"></button><span class="lbl" style="left:calc(${t.es} * var(--dw) + 6px)">${esc(fd(t.es))}</span>`}
-  let c='bar';
-  if(t.st==='done')c+=t.estd?' est':' done';else if(t.kind==='ext')c+=' ext';else if(t.kind==='wait')c+=' wait';else if(t.crit)c+=' crit';
-  if(t.st==='done'&&!t.start)c+=' open';
+  const c=GC[t.ph];
+  if(t.kind==='ms')return `<button type="button" class="ms ${t.st==='done'?'done':t.crit?'crit':''}" style="left:${px(t.es)};--c:${c}" data-id="${t.id}" aria-label="${esc(t.name)}" title="${esc(t.name+' · '+fd(t.es))}"></button><span class="lbl" style="left:calc(${t.es} * var(--dw) + 6px)">${esc(t.short||fd(t.es))}${t.crit?'<span class="ct">crítico</span>':''}</span>`;
+  let k='bar';
+  if(t.st==='done')k+=t.estd?' est':' done';else if(t.kind==='ext')k+=' ext';else if(t.kind==='wait')k+=' wait';
+  if(t.crit)k+=' crit';if(t.st==='done'&&!t.start)k+=' open';
   const w=Math.max(1,t.ef-t.es);
-  const lab=t.st==='done'?(t.short||''):(t.eps?`${t.eps} episódios · ${w} d`:`${w} d`);
-  return `<button type="button" class="${c}" title="${esc(t.name+' · '+(t.st==='done'&&!t.start?'até '+fd(t.ef-1):fd(t.es)+' a '+fd(t.ef-1)))}" style="left:calc(${t.es} * var(--dw));width:calc(${w} * var(--dw) - 1px)" data-id="${t.id}" aria-label="${esc(t.name)}"></button><span class="lbl" style="left:calc(${t.ef} * var(--dw))">${esc(lab)}</span>`;
+  const icon=t.st==='done'?ic('check'):t.kind==='ext'?ic('clock'):t.kind==='wait'?ic('clock'):'';
+  const lab=t.st==='done'?(t.short||'feito'):(t.eps?`${t.eps} episódios · ${w} dias`:`${w} ${w>1?'dias':'dia'}`);
+  return `<button type="button" class="${k}" style="left:${px(t.es)};width:calc(${w} * var(--dw) - 2px);--c:${c}" data-id="${t.id}" aria-label="${esc(t.name)}" title="${esc(t.name)}">${w>=2?icon:''}</button><span class="lbl" style="left:${px(t.ef)}">${esc(lab)}${t.crit?'<span class="ct">crítico</span>':''}</span>`;
+}
+function phaseInfo(g){const ts=S.T.filter(t=>t.ph===g.id);const es=Math.min(...ts.map(t=>t.es)),ef=Math.max(...ts.map(t=>t.ef));
+  const work=ts.filter(t=>t.kind!=='ms');const done=work.filter(t=>t.st==='done').length;const pct=work.length?done/work.length:0;
+  const st=pct===1?'done':(done>0||(TODAY>=es&&TODAY<ef))?'now':'next';return{ts,es,ef,pct,st}}
+function journey(){
+  let h='';let fillTo=0;
+  GROUPS.forEach((g,i)=>{const f=phaseInfo(g);if(f.st!=='next')fillTo=i;
+    const date=f.st==='done'?(g.id==='F3'?fd(f.es):'até '+fd(f.ef-1)):fd(f.es)+' → '+fd(Math.max(f.es,f.ef-1));
+    const tag=f.st==='done'?'concluída':f.st==='now'?'você está aqui':'a seguir';
+    h+=`<button type="button" class="st ${f.st}" style="--c:${g.color}" data-jump="${g.id}"><div class="dot">${f.st==='done'?ic('check'):`<b>${i+1}</b>`}</div><div class="n">${esc(g.short)}</div><div class="d">${esc(date)}</div><span class="tag">${tag}</span></button>`});
+  const pct=GROUPS.length>1?fillTo/(GROUPS.length-1):0;
+  document.getElementById('jour').innerHTML=`<div class="fill" style="width:${80*pct}%"></div>`+h;
 }
 function render(){
-  calc();
-  const{T,days,W}=S;
+  calc();const{T,days,W}=S;
   document.documentElement.style.setProperty('--days',days);
-  let h='';
-  // cabeçalho de meses e semanas
-  let mo='',wk='';
-  for(let d=0;d<days;d++){const x=dt(d);if(x.getUTCDate()===1||d===0){let n=0;while(d+n<days&&dt(d+n).getUTCMonth()===x.getUTCMonth())n++;mo+=`<div class="mo" style="left:calc(${d} * var(--dw));width:calc(${n} * var(--dw))">${MON[x.getUTCMonth()]} ${x.getUTCFullYear()}</div>`}
-    if(d%7===0)wk+=`<div class="wk" style="left:calc(${d} * var(--dw))">${x.getUTCDate()}</div>`}
-  h+=`<div class="row hd"><div class="nm">Fase / etapa</div><div class="tr">${mo}${wk}</div></div>`;
+  let h='',mo='',wk='';
+  for(let d=0;d<days;d++){const x=dt(d);if(x.getUTCDate()===1||d===0){let n=0;while(d+n<days&&dt(d+n).getUTCMonth()===x.getUTCMonth())n++;mo+=`<div class="mo" style="left:${px(d)};width:${px(n)}">${MON[x.getUTCMonth()]} ${x.getUTCFullYear()}</div>`}
+    if(d%7===0)wk+=`<div class="wk" style="left:calc(${d} * var(--dw) + 3.5 * var(--dw))">${x.getUTCDate()}–${dt(d+6).getUTCDate()}</div>`}
+  h+=`<div class="row hdr"><div class="nm">Fase e etapa</div><div class="tr">${mo}${wk}</div></div>`;
   for(const g of GROUPS){
-    const ts=T.filter(t=>t.ph===g.id);
-    const es=Math.min(...ts.map(t=>t.es)),ef=Math.max(...ts.map(t=>t.ef));
-    const isO=open.has(g.id);
-    const doneAll=ts.every(t=>t.st==='done');
-    h+=`<div class="row grp" data-g="${g.id}" tabindex="0" role="button" aria-expanded="${isO}"><div class="nm"><span class="car">${isO?'▾':'▸'}</span><span class="sw" style="background:${g.color}"></span>${esc(g.name)}</div><div class="tr"><div class="bar sum" data-g="${g.id}" style="left:calc(${es} * var(--dw));width:calc(${Math.max(1,ef-es)} * var(--dw))"></div><span class="lbl" style="left:calc(${ef} * var(--dw) + 4px)">${doneAll?'concluída':fd(es)+' → '+fd(ef-1)}</span></div></div>`;
-    for(const t of ts){
-      const side=t.st==='done'?(t.estd?'estimado':'feito'):(t.kind==='ms'?fd(t.es):fd(t.es)+'–'+fd(Math.max(t.es,t.ef-1)));
-      h+=`<div class="row task${isO?'':' hidden'}" data-p="${g.id}"><div class="nm">${esc(t.name)}<small>${esc(side)}</small></div><div class="tr">${blBar(t)}${bar(t)}</div></div>`;
+    const f=phaseInfo(g);const isO=open.has(g.id);
+    const meta=f.st==='done'?'concluída':fd(f.es)+' → '+fd(f.ef-1);
+    h+=`<div class="row grp" data-g="${g.id}" tabindex="0" role="button" aria-expanded="${isO}" style="--c:${g.color}"><div class="nm"><span class="car">▶</span><span class="tx"><span class="t">${esc(g.name)}</span><span class="m"><span class="mini"><b style="width:${Math.round(f.pct*100)}%"></b></span>${esc(meta)}</span></span></div><div class="tr"><div class="sum" style="left:${px(f.es)};width:calc(${Math.max(1,f.ef-f.es)} * var(--dw) - 2px);--c:${g.color}"><b style="width:${Math.round(f.pct*100)}%"></b></div></div></div>`;
+    for(const t of f.ts){
+      const side=t.st==='done'?(t.estd?'feito · data estimada':t.time?'feito · '+t.time:'feito'):(t.kind==='ms'?fd(t.es):fd(t.es)+' → '+fd(Math.max(t.es,t.ef-1)));
+      h+=`<div class="row task${isO?'':' hidden'}" data-p="${g.id}" data-t="${t.id}" style="--c:${g.color}"><div class="nm"><span class="pip"></span><span class="tx"><span class="t">${esc(t.name)}</span><span class="m">${esc(side)}</span></span></div><div class="tr">${blBar(t)}${bar(t)}</div></div>`;
     }
   }
-  // histogramas
-  h+=`<div class="row sec-h"><div class="nm">Histograma de recursos</div><div class="tr"></div></div>`;
-  const H=[['h','hum','Horas suas','h por semana',1],['c','cla','Claude','janelas de 5 h por semana',2],['a','agy','Antigravity','cotas Pro por semana',2],['r','brl','Custo','R$ por semana',0]];
-  for(const[k,cl,t1,t2,dec]of H){
-    const max=Math.max(...W.map(w=>w[k]),k==='h'?P.cap:0)||1;
-    const sc=v=>Math.round(v/max*82);
-    let b='';const peak=W.reduce((m,w,i)=>w[k]>W[m][k]?i:m,0);
-    W.forEach((w,i)=>{if(w[k]<=0.0001)return;const over=k==='h'&&w.hp>P.cap+1e-6;
-      b+=`<button type="button" class="hb c-${cl}${over?' over':''}" data-w="${i}" data-k="${k}" style="left:calc(${i*7} * var(--dw) + 2px);width:calc(7 * var(--dw) - 4px);height:${Math.max(2,sc(w[k]))}px" aria-label="${t1}, semana de ${fd(i*7)}: ${nf(w[k],dec)} ${t2}"></button>`;
-      if(i===peak||over)b+=`<span class="hv" style="left:calc(${i*7+3.5} * var(--dw));bottom:${24+sc(w[k])}px">${k==='r'?'R$ '+nf(w[k]):nf(w[k],dec)}</span>`});
-    if(k==='h')b+=`<div class="cap" style="left:0;right:0;bottom:${20+sc(P.cap)}px"><b>sua capacidade: ${nf(P.cap,1)} h</b></div>`;
-    h+=`<div class="row hrow"><div class="nm"><b>${t1}</b><span>${t2}</span></div><div class="tr"><div class="hbase"></div>${b}</div></div>`;
+  h+=`<div class="row sep"><div class="nm">${ic('layers')} Recursos por semana</div><div class="tr"></div></div>`;
+  for(const k of ['h','c','a','r']){
+    const[t1,t2,cl,icn,dec]=RES[k];
+    const max=Math.max(...W.map(w=>w[k]),k==='h'?P.cap*1.15:0)||1;const sc=v=>Math.round(v/max*90);
+    const peak=W.reduce((m,w,i)=>w[k]>W[m][k]?i:m,0);let b='';
+    if(k==='h')b+=`<div class="capz" style="height:${sc(P.cap)}px"><b>sua capacidade · ${nf(P.cap,1)} h</b></div>`;
+    W.forEach((w,i)=>{if(w[k]<=0.0001)return;const over=k==='h'&&w.hp>P.cap+1e-6;const past=(i+1)*7<=S.A;
+      b+=`<button type="button" class="hb${over?' over':''}${past?' past':''}" data-w="${i}" data-k="${k}" style="background:var(--${cl});left:calc(${i*7} * var(--dw) + 3px);width:calc(7 * var(--dw) - 6px);height:${Math.max(3,sc(w[k]))}px" aria-label="${t1}, semana de ${fd(i*7)}: ${nf(w[k],dec)} ${t2}" title="${t1}: ${k==='r'?'R$ '+nf(w[k]):nf(w[k],dec)} na semana de ${fd(i*7)}"></button>`;
+      if(i===peak||over)b+=`<span class="hv" style="left:calc(${i*7+3.5} * var(--dw));bottom:${27+sc(w[k])}px">${k==='r'?'R$ '+nf(w[k]):nf(w[k],dec)}</span>`});
+    h+=`<div class="row hrow"><div class="nm"><i style="background:var(--${cl})">${ic(icn)}</i><span class="tx"><b>${t1}</b><span>${t2}</span></span></div><div class="tr"><div class="hbase"></div>${b}</div></div>`;
   }
-  let ov=`<div class="grid" style="--g0:0px"></div>`;
-  HOL.forEach(([a,b])=>ov+=`<div class="hol" style="left:calc(var(--lw) + ${a} * var(--dw));width:calc(${b-a} * var(--dw))"></div>`);
-  if(TODAY>=0&&TODAY<days)ov+=`<div class="today" style="left:calc(var(--lw) + ${TODAY} * var(--dw))"><b>hoje</b></div>`;
+  let ov=`<div class="bg"></div>`;
+  HOL.forEach(([a,b,n])=>ov+=`<div class="hol" style="left:calc(var(--lw) + ${a} * var(--dw));width:${px(b-a)}"><i>${n}</i></div>`);
+  if(TODAY>=0&&TODAY<days)ov+=`<div class="today" style="left:calc(var(--lw) + ${TODAY} * var(--dw) + 0.5 * var(--dw))"><b>hoje</b></div>`;
+  ov+=`<svg class="arrows" id="arr" aria-hidden="true"></svg>`;
   document.getElementById('tlin').innerHTML=ov+h;
-  kpis();risks();wtab();ptab();
+  arrows();journey();kpis();legend();risks();wtab();ptab();
+}
+function arrows(){
+  const svg=document.getElementById('arr');const tl=document.getElementById('tlin');
+  const dw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dw'))||14;
+  const W=S.days*dw,H=tl.offsetHeight;svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const y={};tl.querySelectorAll('.row.task:not(.hidden)').forEach(r=>{y[r.dataset.t]=r.offsetTop+r.offsetHeight/2});
+  let p='';
+  for(const t of S.T){if(y[t.id]==null)continue;
+    for(const[pid,ty]of t.deps){const q=S.byId[pid];if(y[pid]==null||q.st==='done'&&t.st==='done')continue;
+      const x1=(ty==='SS'?q.es:q.ef)*dw+(q.kind==='ms'?9:0),y1=y[pid],x2=t.es*dw-(t.kind==='ms'?11:3),y2=y[t.id];
+      const cr=q.crit&&t.crit;const mx=Math.max(x1+8,Math.min(x2-6,x1+16));
+      const d=Math.abs(y2-y1)<2?`M${x1} ${y1}H${x2}`:`M${x1} ${y1}H${mx-6}Q${mx} ${y1} ${mx} ${y1+Math.sign(y2-y1)*6}V${y2-Math.sign(y2-y1)*6}Q${mx} ${y2} ${mx+6} ${y2}H${x2}`;
+      p+=`<path class="${cr?'c':''}" d="${d}"/><path class="${cr?'c':''}" d="M${x2-5} ${y2-4}L${x2} ${y2}L${x2-5} ${y2+4}"/>`}}
+  svg.innerHTML=p;
+}
+function legend(){
+  document.getElementById('legend').innerHTML=GROUPS.map(g=>`<span><i class="lg ph" style="background:${g.color}"></i>${esc(g.short)}</span>`).join('')+
+  `<span><i class="lg done"></i>Feito</span><span><i class="lg crit"></i>Caminho crítico</span><span><i class="lg ext"></i>Externo</span><span><i class="lg ms"></i>Marco ou portão</span><span><i class="lg bl"></i>Linha de base</span><span><i class="lg hol"></i>Feriado</span>`;
 }
 function kpis(){
-  const{T,byId,W}=S;
-  const fim=byId.FIM;
+  const{T,byId,W}=S;const fim=byId.FIM;
   const next=T.filter(t=>t.st==='plan'&&t.kind!=='ms'&&t.kind!=='ext'&&t.kind!=='wait').sort((a,b)=>a.es-b.es||(b.crit-a.crit))[0];
   const peakH=Math.max(...W.map(w=>w.hp));const nOver=W.filter(w=>w.hp>P.cap+1e-6).length;const pw=W.findIndex(w=>w.hp===peakH);
   const cost=T.filter(t=>t.st==='plan').reduce((s,t)=>s+t.e[3],0);
-  const critDays=fim.es-S.A;
-  document.getElementById('headline').innerHTML=`A fábrica chega a <strong>100% autônoma por volta de ${esc(fd(fim.es))}</strong> se cada portão passar de primeira`;
-  const k=[
-    ['Próximo passo',next?esc(next.name):'—',next?`${fd(next.es)} a ${fd(next.ef-1)}${next.crit?' · no caminho crítico':''}`:''],
-    ['Fim previsto',esc(fdl(fim.es).replace(/^\w+, /,'')),(()=>{const v=dev(fim);return v?`${v>0?v+' dias depois':(-v)+' dias antes'} da linha de base (${fd(bl(fim)[0])})`:`na linha de base · ${critDays} dias corridos a partir de ${fd(S.A)}`})(),dev(fim)>0],
-    ['Pico das suas horas',nf(peakH,1)+' h/semana',nOver?`${nOver} semana${nOver>1?'s':''} acima das ${nf(P.cap,1)} h que você tem`:`na semana de ${fd(pw*7)}, dentro das ${nf(P.cap,1)} h que você tem`,nOver>0],
-    ['Custo até o fim','R$ '+nf(cost),'soma do esforço em R$ do painel, de agora até o fim']
-  ];
-  document.getElementById('kpis').innerHTML=k.map(([a,b,c,al])=>`<div class="kpi${al?' alert':''}"><div class="k">${a}</div><div class="v">${b}</div><div class="n">${c}</div></div>`).join('');
+  const work=T.filter(t=>t.kind!=='ms');const doneN=work.filter(t=>t.st==='done').length;const pct=doneN/work.length;
+  const v=dev(fim);
+  document.getElementById('headline').innerHTML=`A fábrica chega a <em>100% autônoma por volta de ${esc(fd(fim.es))}</em> se cada portão passar de primeira`;
+  const C=2*Math.PI*21;
+  const byPh=['F4','F5'].map(p=>[p,T.filter(t=>t.st==='plan'&&t.ph===p).reduce((s,t)=>s+t.e[3],0)]);
+  document.getElementById('kpis').innerHTML=[
+    `<div class="kpi"><div class="k"><i>${ic('flag')}</i>Próximo passo</div><div class="v" style="font-size:18px">${next?esc(next.name):'—'}</div><div class="n">${next?`${fd(next.es)} a ${fd(next.ef-1)}${next.crit?' · no caminho crítico':''}`:''}</div></div>`,
+    `<div class="kpi${v>0?' alert':''}"><div class="k"><i>${ic('cal')}</i>Fim previsto</div><div class="ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="var(--s2)" stroke-width="6"/><circle cx="26" cy="26" r="21" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor" font-family="IBM Plex Sans,Arial">${Math.round(pct*100)}%</text></svg><div><div class="v">${esc(fd(fim.es))} ${dt(fim.es).getUTCFullYear()}</div><div class="n">${v?`${v>0?v+' dias depois':(-v)+' dias antes'} da linha de base`:`${doneN} de ${work.length} etapas feitas`}</div></div></div></div>`,
+    `<div class="kpi${nOver?' alert':''}"><div class="k"><i>${ic('user')}</i>Suas horas no pico</div><div class="v">${nf(peakH,1)} h <span style="font-size:14px;font-weight:400;color:var(--mut)">de ${nf(P.cap,1)} h por semana</span></div><div class="meter"><span style="width:${Math.min(100,peakH/P.cap*100)}%;background:${nOver?'var(--crit)':'var(--hum)'}"></span></div><div class="n">${nOver?`${nOver} semana${nOver>1?'s':''} acima do que você tem`:`semana de ${fd(pw*7)}, no Estágio 1`}</div></div>`,
+    `<div class="kpi"><div class="k"><i>${ic('coin')}</i>Custo até o fim</div><div class="v">R$ ${nf(cost)}</div><div class="meter">${(()=>{let x=0;return byPh.map(([p,c])=>{const w=cost?c/cost*100:0;const s=`<span style="left:${x}%;width:${w}%;background:${GC[p]};border-radius:0"></span>`;x+=w;return s}).join('')})()}</div><div class="n">${byPh.map(([p,c])=>`${esc(GROUPS.find(g=>g.id===p).short)} R$ ${nf(c)}`).join(' · ')}</div></div>`
+  ].join('');
 }
 function risks(){
   const b=S.byId;
-  const R=[
-    ['Custo do Piloto #1 acima do teto',`O piloto compara flow_dropzone (teto US$ 2,50) com gemini_api (teto US$ 14,00). Juntos passam dos US$ 10 combinados até o piloto, então deixei um marco para você aprovar o custo depois dos 6 testes, em ${fd(b.CUSTO.es)}.`],
-    ['App Review da Meta',`Docs/09 manda iniciar na Semana 1. O prazo da Meta não está registrado; usei ${b.META.dur} dias. Se passar de ${fd(b.E1.es)}, empurra o Estágio 1, que depende da publicação automática.`],
-    ['Ativos canônicos do Livro 01',`Não achei registro de quanto da curadoria (trilho B) já foi feito. Se já estiver pronta, o congelamento do canon.json pode começar logo depois dos testes.`],
-    ['Graduação dos estágios',`Cada critério pede 5 episódios bons seguidos. Uma reprovação reinicia a contagem, e um disparo do Circuit Breaker volta ao Estágio 1, o que soma cerca de ${b.E1.dur} dias.`]
-  ];
-  document.getElementById('risks').innerHTML=R.map(([t,x])=>`<div><b>${esc(t)}</b>${esc(x)}</div>`).join('');
+  const R=[['coin','#8a3ffc','Custo do Piloto #1 acima do teto',`O piloto compara flow_dropzone (teto US$ 2,50) com gemini_api (teto US$ 14,00). Juntos passam dos US$ 10 combinados até o piloto, então há um marco para você aprovar o custo depois dos 6 testes, em ${fd(b.CUSTO.es)}.`],
+    ['clock','#e8a700','App Review da Meta',`O Docs/09 manda iniciar na Semana 1. O prazo da Meta não está registrado; usei ${b.META.dur} dias. Se passar de ${fd(b.E1.es)}, empurra o Estágio 1, que depende da publicação automática.`],
+    ['cube','#009d9a','Ativos canônicos do Livro 01','Não achei registro de quanto da curadoria (trilho B) já foi feito. Se já estiver pronta, ponha 0 dias nas premissas e o congelamento do canon.json pode começar logo depois dos testes.'],
+    ['alert','#da1e28','Graduação dos estágios',`Cada critério pede 5 episódios bons seguidos. Uma reprovação reinicia a contagem, e um disparo do Circuit Breaker volta ao Estágio 1, o que soma cerca de ${b.E1.dur} dias.`]];
+  document.getElementById('risks').innerHTML=R.map(([i,c,t,x])=>`<div class="risk"><i style="background:${c}">${ic(i)}</i><div><b>${esc(t)}</b>${esc(x)}</div></div>`).join('');
 }
 function wtab(){
   const rows=S.W.map((w,i)=>[i,w]).filter(([i,w])=>w.c+w.a+w.h+w.r>0);
-  document.getElementById('wtab').innerHTML=`<thead><tr><th>Semana de</th><th class="num">Horas suas</th><th class="num">Claude (janelas)</th><th class="num">Antigravity (cotas)</th><th class="num">Custo R$</th></tr></thead><tbody>`+
+  document.getElementById('wtab').innerHTML=`<thead><tr><th>Semana de</th><th class="num">Horas suas</th><th class="num">Claude</th><th class="num">Antigravity</th><th class="num">Custo R$</th></tr></thead><tbody>`+
   rows.map(([i,w])=>`<tr><td>${fd(i*7)}</td><td class="num">${nf(w.h,1)}</td><td class="num">${nf(w.c,2)}</td><td class="num">${nf(w.a,2)}</td><td class="num">${nf(w.r)}</td></tr>`).join('')+'</tbody>';
 }
 function ptab(){
   document.getElementById('anchor').value=P.anchor;document.getElementById('epw').value=P.epw;document.getElementById('cap').value=P.cap;document.getElementById('trans').value=P.trans;
   const ts=S.T.filter(t=>t.st==='plan'&&t.kind!=='ms');
-  document.getElementById('ptab').innerHTML=`<thead><tr><th>Etapa</th><th class="num">Dias</th><th class="num">Início</th><th class="num">Fim</th><th class="num">Folga</th><th class="num">Desvio</th><th>Por que essa duração</th></tr></thead><tbody>`+
-  ts.map(t=>`<tr class="${t.crit?'cr':''}"><td>${esc(t.name)}</td><td class="num"><input type="number" min="0" max="365" step="1" data-d="${t.id}" value="${t.dur}" aria-label="Dias de ${esc(t.name)}"></td><td class="num">${fd(t.es)}</td><td class="num">${fd(t.ef-1)}</td><td class="num">${t.crit?'crítica':t.slack+' d'}</td><td class="num">${dev(t)?(dev(t)>0?'+':'')+dev(t)+' d':'0'}</td><td>${esc(t.why||'')}</td></tr>`).join('')+'</tbody>';
+  document.getElementById('ptab').innerHTML=`<thead><tr><th>Etapa</th><th>Dias</th><th class="num">Início</th><th class="num">Fim</th><th>Folga</th><th class="num">Desvio</th><th>Por que essa duração</th></tr></thead><tbody>`+
+  ts.map(t=>`<tr><td><span class="pn"><i style="background:${GC[t.ph]}"></i>${esc(t.name)}</span></td><td><span class="step"><button type="button" data-s="${t.id}" data-v="-1" aria-label="Menos um dia">−</button><input type="number" min="0" max="365" step="1" data-d="${t.id}" value="${t.dur}" aria-label="Dias de ${esc(t.name)}"><button type="button" data-s="${t.id}" data-v="1" aria-label="Mais um dia">+</button></span></td><td class="num">${fd(t.es)}</td><td class="num">${fd(Math.max(t.es,t.ef-1))}</td><td>${t.crit?'<span class="pill c">crítica</span>':`<span class="pill s">${t.slack} d</span>`}</td><td class="num">${dev(t)?(dev(t)>0?'+':'')+dev(t)+' d':'0'}</td><td style="color:var(--mut);font-size:13.5px">${esc(t.why||'')}</td></tr>`).join('')+'</tbody>';
 }
-function sheet(html,title){document.getElementById('sh-t').textContent=title;document.getElementById('sh-b').innerHTML=html;document.getElementById('sheet').classList.add('on')}
-function effTxt(e){return `${nf(e[2]/60,1)} h suas · Claude ${nf(e[0]/100,2)} janela · Antigravity ${nf(e[1]/100,2)} cota · R$ ${nf(e[3])}`}
+function sheet(html,title,color){document.getElementById('sh-t').innerHTML=(color?`<span class="sw" style="background:${color}"></span>`:'')+esc(title);document.getElementById('sh-b').innerHTML=html;document.getElementById('sheet').classList.add('on')}
+const effChips=e=>`<div class="effrow"><span><i style="background:var(--hum)"></i>${nf(e[2]/60,1)} h suas</span><span><i style="background:var(--cla)"></i>Claude ${nf(e[0]/100,2)} janela</span><span><i style="background:var(--agy)"></i>Antigravity ${nf(e[1]/100,2)} cota</span><span><i style="background:var(--brl)"></i>R$ ${nf(e[3])}</span></div>`;
 function showTask(id){
   const t=S.byId[id];if(!t)return;
   const st=t.st==='done'?(t.estd?'Concluído, data estimada':'Concluído'):t.kind==='ext'?'Externo, a confirmar':'Planejado';
   const deps=t.deps.map(([p,ty,l])=>S.byId[p].name+(ty==='SS'?` (começa ${l} d depois do início)`:'')).join('; ')||'—';
   const when=t.kind==='ms'?fdl(t.es):(t.st==='done'&&!t.start?'início não registrado → '+fdl(t.ef-1):fdl(t.es)+' → '+fdl(t.ef-1));
-  let b=`<dl><dt>Situação</dt><dd>${st}</dd><dt>Quando</dt><dd>${esc(when)}${t.time?' ('+esc(t.time)+')':''}</dd>`;
+  let b=`<dl><dt>Situação</dt><dd>${st}${t.crit?' · <span class="pill c">caminho crítico</span>':''}</dd><dt>Quando</dt><dd>${esc(when)}${t.time?' ('+esc(t.time)+')':''}</dd>`;
   if(t.kind!=='ms')b+=`<dt>Duração</dt><dd>${t.dur} dias${t.eps?` · ${t.eps} episódios a ${P.epw} por semana`:''}</dd>`;
   {const B=bl(t);if(B&&t.st==='plan'){const v=dev(t);b+=`<dt>Linha de base</dt><dd>${t.kind==='ms'?fd(B[0]):fd(B[0])+' a '+fd(B[1]-1)}${v?` · ${v>0?'atraso de '+v:'adianto de '+(-v)} d`:' · sem desvio'}</dd>`}}
-  if(t.st==='plan')b+=`<dt>Folga</dt><dd>${t.crit?'nenhuma, está no caminho crítico':t.slack+' dias'}</dd>`;
-  b+=`<dt>Depende de</dt><dd>${esc(deps)}</dd><dt>Esforço</dt><dd>${effTxt(t.e)}</dd><dt>No painel</dt><dd>${esc(t.src||'—')}</dd></dl>`;
+  if(t.st==='plan')b+=`<dt>Folga</dt><dd>${t.crit?'nenhuma':t.slack+' dias'}</dd>`;
+  b+=`<dt>Depende de</dt><dd>${esc(deps)}</dd><dt>No painel</dt><dd>${esc(t.src||'—')}</dd></dl>${effChips(t.e)}`;
   if(t.why)b+=`<p>${esc(t.why)}</p>`;if(t.note)b+=`<p>${esc(t.note)}</p>`;
-  sheet(b,t.name);
+  sheet(b,t.name,GC[t.ph]);
 }
 function showWeek(i,k){
-  const w=S.W[i];const nm={h:'Horas suas',c:'Claude',a:'Antigravity',r:'Custo'}[k];
-  const parts=w.parts.map(([t,f])=>{const v=k==='h'?t.e[2]*f/60:k==='c'?t.e[0]*f/100:k==='a'?t.e[1]*f/100:t.e[3]*f;return[t,v]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
-  const u=k==='h'?' h':k==='r'?'':'';
-  const fmt=v=>k==='r'?'R$ '+nf(v):nf(v,k==='h'?1:2)+u;
-  sheet(`<dl><dt>Total</dt><dd>${fmt(w[k])}${k==='h'?` (você tem ${nf(P.cap,1)} h)`:''}</dd>${parts.map(([t,v])=>`<dt>${esc(fmt(v))}</dt><dd>${esc(t.name)}</dd>`).join('')}</dl>`,`${nm} · semana de ${fd(i*7)} a ${fd(i*7+6)}`);
+  const w=S.W[i];const[nm]=RES[k];
+  const parts=w.parts.map(([t,f])=>[t,k==='h'?t.e[2]*f/60:k==='c'?t.e[0]*f/100:k==='a'?t.e[1]*f/100:t.e[3]*f]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  const fmt=v=>k==='r'?'R$ '+nf(v):nf(v,k==='h'?1:2)+(k==='h'?' h':'');
+  sheet(`<dl><dt>Total</dt><dd><b>${fmt(w[k])}</b>${k==='h'?` (você tem ${nf(P.cap,1)} h)`:''}</dd>${parts.map(([t,v])=>`<dt>${esc(fmt(v))}</dt><dd><span class="pn" style="display:inline-flex;gap:6px;align-items:center"><i style="width:8px;height:8px;border-radius:50%;background:${GC[t.ph]};display:inline-block"></i>${esc(t.name)}</span></dd>`).join('')}</dl>`,`${nm} · semana de ${fd(i*7)} a ${fd(i*7+6)}`,`var(--${RES[k][2]})`);
 }
 const tl=document.getElementById('tlin');
-tl.addEventListener('click',ev=>{
-  const b=ev.target.closest('[data-id]');if(b){showTask(b.dataset.id);return}
+tl.addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(b){showTask(b.dataset.id);return}
   const h=ev.target.closest('.hb');if(h){showWeek(+h.dataset.w,h.dataset.k);return}
-  const g=ev.target.closest('.row.grp');if(g){toggle(g.dataset.g)}
-});
+  const g=ev.target.closest('.row.grp');if(g)toggle(g.dataset.g)});
 tl.addEventListener('keydown',ev=>{const g=ev.target.closest('.row.grp');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();toggle(g.dataset.g)}});
+document.getElementById('jour').addEventListener('click',ev=>{const s=ev.target.closest('[data-jump]');if(!s)return;open.add(s.dataset.jump);render();
+  const r=document.querySelector(`.row.grp[data-g="${s.dataset.jump}"]`);const f=phaseInfo(GROUPS.find(g=>g.id===s.dataset.jump));
+  if(r){r.scrollIntoView&&r.scrollIntoView({behavior:'smooth',block:'center'});const dw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dw'))||14;{const s=document.getElementById('tl'),L=Math.max(0,(f.es-3)*dw);s.scrollTo?s.scrollTo({left:L,behavior:'smooth'}):s.scrollLeft=L}}});
 function toggle(id){open.has(id)?open.delete(id):open.add(id);render()}
 document.getElementById('openAll').onclick=()=>{GROUPS.forEach(g=>open.add(g.id));render()};
 document.getElementById('closeAll').onclick=()=>{open.clear();render()};
-document.getElementById('goToday').onclick=()=>{const s=document.getElementById('tl');const dw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dw'))||13;s.scrollTo({left:Math.max(0,(TODAY-7)*dw),behavior:'smooth'})};
+const goToday=(sm)=>{const s=document.getElementById('tl');const dw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dw'))||14;{const L=Math.max(0,(Math.min(TODAY,S.A)-6)*dw);if(sm&&s.scrollTo)s.scrollTo({left:L,behavior:'smooth'});else s.scrollLeft=L}};
+document.getElementById('goToday').onclick=()=>goToday(true);
 document.getElementById('shx').onclick=()=>document.getElementById('sheet').classList.remove('on');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('sheet').classList.remove('on')});
 const onP=()=>{const a=document.getElementById('anchor').value;if(/^\d{4}-\d{2}-\d{2}$/.test(a))P.anchor=a;P.epw=Math.min(7,Math.max(1,+document.getElementById('epw').value||2));P.cap=Math.min(40,Math.max(0.5,+document.getElementById('cap').value||3));P.trans=document.getElementById('trans').value;save();render()};
 ['anchor','epw','cap','trans'].forEach(i=>document.getElementById(i).addEventListener('change',onP));
-document.getElementById('ptab').addEventListener('change',e=>{const i=e.target.closest('[data-d]');if(!i)return;P.dur[i.dataset.d]=Math.max(0,Math.min(365,Math.round(+i.value||0)));save();render()});
+const pt=document.getElementById('ptab');
+pt.addEventListener('change',e=>{const i=e.target.closest('[data-d]');if(!i)return;P.dur[i.dataset.d]=Math.max(0,Math.min(365,Math.round(+i.value||0)));save();render()});
+pt.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const id=b.dataset.s;P.dur[id]=Math.max(0,Math.min(365,(+P.dur[id]||0)+(+b.dataset.v)));save();render()});
 document.getElementById('reset').onclick=()=>{P=JSON.parse(JSON.stringify(DEF));save();render()};
 document.getElementById('copy').onclick=async()=>{
   const ts=S.T.filter(t=>t.st==='plan'&&t.kind!=='ms');
-  const txt=`Premissas do cronograma (fábrica transmídia)\nInício do que falta: ${P.anchor}\nEpisódios por semana: ${P.epw}\nHoras minhas por semana: ${P.cap}\nTransmídia: ${P.trans==='par'?'em paralelo':'depois do Estágio 3'}\n`+ts.map(t=>`- ${t.name}: ${t.dur} dias`).join('\n')+`\nFim previsto: ${iso(S.byId.FIM.es)} (linha de base: ${BL.FIM[0]})`;
+  const txt=`Premissas do cronograma (fábrica transmídia)\nInício do que falta: ${P.anchor}\nEpisódios por semana: ${P.epw}\nHoras minhas por semana: ${P.cap}\nTransmídia: ${P.trans==='par'?'em paralelo':'depois do Estágio 3'}\n`+ts.map(t=>`- ${t.name}: ${t.dur} dias`).join('\n')+`\nFim previsto: ${iso(S.byId.FIM.es)}${BL?` (linha de base: ${BL.FIM[0]})`:''}`;
   const m=document.getElementById('copied');
   try{await navigator.clipboard.writeText(txt);m.textContent='Copiado.'}catch(e){m.textContent='Não deu para copiar aqui. Selecione a tabela e copie à mão.'}
 };
 if(!BL){const keep=P;P=JSON.parse(JSON.stringify(DEF));calc();BL=Object.fromEntries(S.T.filter(t=>t.st==='plan').map(t=>[t.id,[iso(t.es),iso(t.ef)]]));window.__baseline=BL;P=keep}
-render();
-const sc=document.getElementById('tl');const dw0=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dw'))||13;sc.scrollLeft=Math.max(0,(Math.min(TODAY,S.A)-10)*dw0);
+render();goToday(false);
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(arrows,150)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(arrows);
 }
 </script>
 </body>
