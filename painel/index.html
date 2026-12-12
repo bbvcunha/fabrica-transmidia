@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Fábrica Autônoma Transmídia — Painel O&amp;M ISO/ANSI (v17)</title>
-  <meta name="claude:search" content="Painel interativo de fluxogramas ISO/ANSI (O&amp;M) de uma fábrica de conteúdo transmídia, com 15 diagramas de criação e operação. A pessoa navega com pan e pinça, toca numa etapa para trocá-la pelo seu subfluxo ou pelo detalhe de 5 caixas no próprio fluxograma e abre fichas O&amp;M pelo ícone i. Visual técnico no estilo IBM Carbon (claro ou escuro), com barra de níveis 1 a 4 no rodapé.">
+  <title>Fábrica Autônoma Transmídia — Painel O&amp;M ISO/ANSI (v18)</title>
+  <meta name="claude:search" content="Painel interativo de fluxogramas ISO/ANSI (O&amp;M) de uma fábrica de conteúdo transmídia, com 15 diagramas de criação e operação. A pessoa navega com pan e pinça, toca numa etapa para trocá-la pelo seu subfluxo ou pelo detalhe de 5 caixas no próprio fluxograma e abre fichas O&amp;M pelo ícone i. Visual técnico no estilo IBM Carbon (claro ou escuro), com barra de níveis 1 a 4 no rodapé. O botão Gantt abre o cronograma do projeto.">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" />
@@ -1222,6 +1222,7 @@
     .macro-card:hover .card-body { stroke: var(--accent); stroke-width: 2px; }
     #zoom-status-pill, .zoom-status-pill { border-radius: 0 !important; background: #393939 !important; color: #f4f4f4 !important; border: 0 !important; border-left: 3px solid #4589ff !important; box-shadow: none !important; font-weight: 400 !important; }
   </style>
+  <style>a.pill-toggle,a.menu-action-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}@media(max-width:480px){#btn-gantt{display:none}}</style>
 </head>
 <body>
   <div class="app">
@@ -1234,6 +1235,7 @@
       <div class="top-actions">
         <button id="btn-here" class="pill-toggle here-btn" title="Ir ao marco atual P-12">P-12<span class="hide-sm">&nbsp;atual</span></button>
         <button id="btn-cpm" class="pill-toggle active" title="Destacar Caminho Crítico (CPM)">CPM</button>
+        <a id="btn-gantt" class="pill-toggle gantt-link" href="https://claude.ai/artifact/Nop4Poo5pTmgeH6s1hGnb2" title="Abrir o cronograma, o Gantt e o histograma de recursos">Gantt</a>
       </div>
     </header>
 
@@ -1328,6 +1330,7 @@
           <div class="menu-actions-row">
             <button id="btn-theme-toggle" class="menu-action-btn">☀️ Tema Claro</button>
             <button id="btn-menu-fit" class="menu-action-btn">⌖ Enquadrar Tela</button>
+            <a id="menu-gantt" class="menu-action-btn gantt-link" href="https://claude.ai/artifact/Nop4Poo5pTmgeH6s1hGnb2">▦ Cronograma e Gantt</a>
           </div>
         </div>
 
@@ -6214,5 +6217,6 @@
       }).catch(() => {});
     }
   </script>
+<script>{if(/github\.io$/.test(location.hostname))document.querySelectorAll('.gantt-link').forEach(a=>{a.href='../cronograma/'})}</script>
 </body>
 </html>
