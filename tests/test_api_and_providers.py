@@ -2153,3 +2153,86 @@ def test_m4_integrated_with_gemini_api_adapter_records_finops_exactly_once(
     assert out_env.total_spent_usd == pytest.approx(0.35)
     assert out_env.shots[0].status is JobStatus.COMPLETED
     db.close()
+
+
+def test_panel_live_status_endpoints_and_exporter(tmp_path: Path) -> None:
+    from fastapi.testclient import TestClient
+
+    from src.api.app import APISettings, create_app
+    from src.api.live_status import export_panel_live_status
+    from src.domain.enums import ExecutionProfile
+    from src.engines.instagram_publisher import OfflineDryRunPublisher
+    from src.notifications.hitl import InMemoryNotifier
+    from src.orchestrator.graph import OrchestratorDependencies
+    from src.providers.flow_dropzone import FlowDropzoneAdapter
+
+    db_path = tmp_path / "live_panel.db"
+    db = OrchestratorDB(db_path, max_wip=2)
+    finops = FinOpsEngine(db)
+    db.register_or_activate_episode(
+        episode_id="EP_LIVE_01",
+        program_id="PROG_01",
+        execution_profile=ExecutionProfile.PROFILE_REEL_VIRAL.value,
+        media_provider=MediaProviderMode.FLOW_DROPZONE,
+    )
+    db.update_episode_status(
+        "EP_LIVE_01",
+        status=JobStatus.WAITING_HITL,
+        current_stage="M4",
+    )
+    finops.record_spend(
+        episode_id="EP_LIVE_01",
+        mode=MediaProviderMode.FLOW_DROPZONE,
+        cost_usd=0.42,
+        coq_category=CoQCategory.FIRST_PASS,
+        provider="flow_dropzone",
+        model_id="gemini-3.5-flash-lite",
+        earned_progress_ratio=0.5,
+    )
+
+    deps = OrchestratorDependencies(
+        db=db,
+        finops=finops,
+        media_provider=FlowDropzoneAdapter(jobs_base_dir=tmp_path / "jobs"),
+        publisher=OfflineDryRunPublisher(),
+        notifier=InMemoryNotifier(),
+    )
+    settings = APISettings(
+        api_host="127.0.0.1",
+        sqlite_db_path=str(db_path),
+        jobs_base_dir=str(tmp_path / "jobs"),
+        inputs_base_dir=str(tmp_path / "inputs"),
+    )
+    app = create_app(settings=settings, deps=deps)
+    client = TestClient(app)
+
+    resp = client.get("/api/live-status")
+    assert resp.status_code == 200
+    assert resp.headers.get("cache-control") == "no-store"
+    payload = resp.json()
+    assert payload["source"] == "fastapi_live"
+    assert payload["creation"]["current_node"] == "F4-4"
+    assert payload["week1_total_spent_usd"] == pytest.approx(0.666)
+    by_code = {p["code"]: p for p in payload["week1_probes"]}
+    assert by_code["T5"]["status"] == "DEFERRED_OPEN"
+    assert by_code["T6"]["status"] == "CALIBRATED"
+    assert payload["operation"]["status"] == "WAITING_HITL"
+    assert payload["operation"]["active_episode_id"] == "EP_LIVE_01"
+    assert payload["operation"]["active_stage"] == "M4"
+    assert payload["operation"]["active_node_id"] == "O-M4"
+    assert payload["operation"]["spent_usd"] == pytest.approx(0.42)
+
+    panel_json_resp = client.get("/painel/live_status.json")
+    assert panel_json_resp.status_code == 200
+    assert panel_json_resp.json()["operation"]["active_node_id"] == "O-M4"
+
+    panel_html_resp = client.get("/painel/")
+    assert panel_html_resp.status_code == 200
+    assert "live-dialog" in panel_html_resp.text
+
+    out_json = tmp_path / "exported_live_status.json"
+    exported = export_panel_live_status(output_path=out_json, db=db, finops=finops)
+    assert out_json.is_file()
+    assert exported.operation.active_node_id == "O-M4"
+    db.close()
+

@@ -15,10 +15,12 @@ from urllib.parse import parse_qs, unquote
 
 import uvicorn
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Response
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from src.api.live_status import REPO_ROOT, build_live_status
 from src.api.templates import render_episode_hitl_html
 from src.domain.enums import (
     AutonomyStage,
@@ -469,6 +471,16 @@ def create_app(
         version="2.0.0",
         lifespan=_lifespan,
     )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "https://bbvcunha.github.io",
+            "http://127.0.0.1:8000",
+            "http://localhost:8000",
+        ],
+        allow_methods=["GET", "OPTIONS"],
+        allow_headers=["*"],
+    )
     app.state.settings = cfg
     app.state.deps = resolved_deps
     app.state.db = resolved_deps.db
@@ -854,6 +866,39 @@ def create_app(
         del gate_id
         safe_ep = _validate_safe_episode_id(episode_id)
         return RedirectResponse(url=f"/ui/episodes/{safe_ep}", status_code=307)
+
+    @app.get("/api/live-status")
+    def get_live_status() -> JSONResponse:
+        snapshot = build_live_status(
+            db=resolved_deps.db,
+            finops=resolved_deps.finops,
+            orchestrator=orchestrator,
+            source="fastapi_live",
+        )
+        return JSONResponse(
+            content=snapshot.model_dump(mode="json"),
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.get("/painel/live_status.json")
+    def get_panel_live_status_json() -> JSONResponse:
+        snapshot = build_live_status(
+            db=resolved_deps.db,
+            finops=resolved_deps.finops,
+            orchestrator=orchestrator,
+            source="fastapi_live",
+        )
+        return JSONResponse(
+            content=snapshot.model_dump(mode="json"),
+            headers={"Cache-Control": "no-store"},
+        )
+
+    @app.get("/painel/", response_class=HTMLResponse)
+    def get_panel_html() -> HTMLResponse:
+        panel_file = REPO_ROOT / "painel" / "index.html"
+        if not panel_file.is_file():
+            raise HTTPException(status_code=404, detail="painel/index.html não encontrado.")
+        return HTMLResponse(content=panel_file.read_text(encoding="utf-8"))
 
     return app
 

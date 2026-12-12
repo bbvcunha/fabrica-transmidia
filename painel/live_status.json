@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "panel_version": "v20",
+  "updated_at": "2026-12-12T05:23:26.151174+00:00",
+  "source": "snapshot_json",
+  "creation": {
+    "current_phase": "C-F4",
+    "current_subflow": "sub_f4",
+    "current_node": "F4-4",
+    "current_label": "F4-4 · Canon Lock",
+    "mvp_tag": "v0.1.0-mvp+",
+    "completed_sprints": 6,
+    "total_sprints": 6,
+    "summary": "Sprints 1–6 (125+ testes verdes) e Validação Semana 1 (5/6 probes live verdes por US$ 0.6660) concluídos. Próximo marco: congelar canon/livro_01/canon.json (4 ativos canônicos) e rodar Piloto #1 A/B. Teste 5 (Instagram) mantido em aberto."
+  },
+  "week1_total_spent_usd": 0.666,
+  "week1_budget_cap_usd": 2.0,
+  "week1_probes": [
+    {
+      "test_id": 1,
+      "code": "T1",
+      "title": "Gemini Omni 1.2 Flash (720p vs 360p)",
+      "status": "PROBED",
+      "actual_cost_usd": 0.372,
+      "finding": "720p ($0.28) e 360p ($0.092) baixados com SHA-256 via v1beta. Sem Prop_Kit no prompt cru, frigideiras saíram com 2 cabos — reforça obrigatoriedade de Prop_Kit em M3/M4 e QA em M5."
+    },
+    {
+      "test_id": 2,
+      "code": "T2",
+      "title": "Compatibilidade first_frame + reference_images",
+      "status": "PROBED",
+      "actual_cost_usd": 0.28,
+      "finding": "combined_payload_verified=true (9:16 4s). Confirmado OMNI_ALLOW_FRAME_WITH_REFS=true no .env."
+    },
+    {
+      "test_id": 3,
+      "code": "T3",
+      "title": "Conectividade LLM (gemini_api / Interactions API)",
+      "status": "PROBED",
+      "actual_cost_usd": 0.0005,
+      "finding": "gemini-3.5-flash-lite respondeu OK via Interactions API. gemini-2.5-* descontinuado para novos projetos; defaults migrados para gemini-3.5-flash-lite e gemini-4-hydrogen."
+    },
+    {
+      "test_id": 4,
+      "code": "T4",
+      "title": "Voz PT-BR cego (Gemini TTS vs ElevenLabs)",
+      "status": "PROBED",
+      "actual_cost_usd": 0.0127,
+      "finding": "Gemini 3.8 Flash TTS (5.69s, -0.7 dB, $0.000975) e ElevenLabs voz clonada (4.04s, -1.0 dB, $0.0117) validados por media_inspector.validate_audible_audio (zero WAV silencioso)."
+    },
+    {
+      "test_id": 5,
+      "code": "T5",
+      "title": "Instagram Resumable Upload & is_ai_generated",
+      "status": "DEFERRED_OPEN",
+      "actual_cost_usd": 0.0,
+      "finding": "PENDENTE / EM ABERTO: aguardando escolha da conta Instagram de publicação. Bloqueia apenas publicação automática em M8; M1–M7 e Piloto #1 liberados."
+    },
+    {
+      "test_id": 6,
+      "code": "T6",
+      "title": "Calibração VLM + Pré-filtro Perceptual (M5)",
+      "status": "CALIBRATED",
+      "actual_cost_usd": 0.0008,
+      "finding": "AgentContinuityQAGuardian (gemini-3.5-flash-lite) + LocalPerceptualFilter atingiu accuracy=1.0 (3/3 frames, 0 false-pass, 0 false-fail), reprovando automaticamente as frigideiras com 2 cabos."
+    }
+  ],
+  "lessons_learned": [
+    "Interactions API v1beta obrigatória para vídeo/voz: google-genai >=3.7 usa v1 por padrão, mas gemini-omni-1.2-flash e gemini-3.8-flash-tts exigem api_version='v1beta' e files.download(file=str(uri)).",
+    "Modelos LLM vigentes: gemini-2.5-* foi descontinuado para novos projetos; pipeline migrado para gemini-3.5-flash-lite (Flash/QA) e gemini-4-hydrogen (Pro).",
+    "Consistência de props exige Prop_Kit + M5 QA: sem ativos canônicos, o modelo gerou frigideira com 2 cabos no T1, e o AgentContinuityQAGuardian (T6) reprovou o defeito automaticamente com 100% de acurácia por US$ 0.00076.",
+    "Compatibilidade confirmada no T2: first_frame + reference_images funcionam juntos em gemini-omni-1.2-flash (OMNI_ALLOW_FRAME_WITH_REFS=true).",
+    "Áudio real verificado sem falsos positivos: media_inspector.validate_audible_audio (ffprobe + volumedetect > -60 dB) bloqueia WAVs silenciosos e valida vozes clonadas ElevenLabs (sk_...) + Gemini TTS em PT-BR.",
+    "Pendência controlada: Teste 5 (Instagram Resumable Upload) permanece em aberto nos controles até definição da conta de publicação, sem bloquear M1–M7."
+  ],
+  "operation": {
+    "status": "IDLE",
+    "active_episode_id": null,
+    "active_stage": null,
+    "active_node_id": null,
+    "active_subflow_id": null,
+    "media_provider": null,
+    "pending_gates": [],
+    "spent_usd": 0.0,
+    "spent_brl": 0.0,
+    "budget_cap_usd": 2.5,
+    "wip_active": 0,
+    "max_wip": 2,
+    "recent_episodes": []
+  }
+}

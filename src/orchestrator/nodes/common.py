@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Literal, Protocol
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 
 from langgraph.graph import END
 from langgraph.types import interrupt
@@ -31,8 +31,10 @@ from src.finops.engine import MAX_FALLBACK_25D_PER_EPISODE, FinOpsEngine
 from src.notifications.hitl import HITLApprovalRequest, NotificationChannel
 from src.orchestrator.db import OrchestratorDB
 from src.orchestrator.state import PipelineEnvelope, PipelineState, ShadowCriticRecord, ShotState
-from src.providers.base import MediaProviderAdapter
 from src.validators.g03_checks import SocialAudioInput, VideoSafeZoneInput
+
+if TYPE_CHECKING:
+    from src.providers.base import MediaProviderAdapter
 
 MACRO_STAGE_TASK_MAP: dict[str, tuple[str, ...]] = {
     "M1": ("T-01", "T-02", "T-03"),

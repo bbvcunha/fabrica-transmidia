@@ -101,6 +101,8 @@ Registro incremental de progresso por Sprint.
   - **Teste 4 (`ptbr_tts_blind_comparison`):** `PROBED` (`US$ 0.0127` — `gemini-3.8-flash-tts` `5.69s / -0.7 dB` + `ElevenLabs eleven_multilingual_v2` `4.04s / -1.0 dB`)
   - **Teste 5 (`instagram_resumable_upload_and_is_ai_generated`):** **`PENDENTE / EM ABERTO`** — aguardando decisão editorial/operacional de qual conta Instagram será usada para publicação (`INSTAGRAM_IG_USER_ID` e `INSTAGRAM_ACCESS_TOKEN`). Bloqueia apenas a publicação automática em `M8`; não impede `M1`–`M7` nem a produção do episódio piloto.
   - **Teste 6 (`vlm_rubric_calibration_video_1`):** **`CALIBRATED`** (`US$ 0.00076` — `AgentContinuityQAGuardian` em `gemini-3.5-flash-lite` + `LocalPerceptualFilter` `opencv_hsv_sobel_fallback`: `total_frames=3`, `true_pass=1`, `true_fail=2`, `false_pass=0`, `false_fail=0`, **`accuracy=1.0`** com `threshold=0.85` — reprovou corretamente os frames com frigideiras de 2 cabos)
+- **Painel O&M Vivo (`v20`):** `painel/index.html` + `painel/live_status.json` + `src/api/live_status.py` + `scripts/export_panel_status.py` + rotas FastAPI `/api/live-status` e `/painel/` (marco atual movido para `F4-4 · Canon Lock`, lições da Semana 1 registradas, T5 em aberto nos controles e destaque pulsante em tempo real de `O-M1`..`O-M8` durante a operação).
+
 
 
 

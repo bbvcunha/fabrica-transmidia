@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Fábrica Autônoma Transmídia — Painel O&amp;M ISO/ANSI (v19)</title>
-  <meta name="claude:search" content="Painel interativo de fluxogramas ISO/ANSI (O&amp;M) de uma fábrica de conteúdo transmídia, com 15 diagramas de criação e operação. A pessoa navega com pan e pinça, toca numa etapa para trocá-la pelo seu subfluxo ou pelo detalhe de 5 caixas no próprio fluxograma e abre fichas O&amp;M pelo ícone i. Visual leve com cores por fase (claro ou escuro), barra de níveis 1 a 4 no rodapé e botão Gantt que abre o cronograma do projeto.">
+  <title>Fábrica Autônoma Transmídia — Painel O&amp;M ISO/ANSI (v20 • Vivo)</title>
+  <meta name="claude:search" content="Painel vivo e interativo de fluxogramas ISO/ANSI (O&amp;M) de uma fábrica de conteúdo transmídia, com 15 diagramas de criação e operação, telemetria em tempo real (live_status.json e API FastAPI local), resultados empíricos da Semana 1 e botão Gantt.">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" />
@@ -1323,6 +1323,240 @@
     .macro-card:hover .card-body { stroke: var(--accent); stroke-width: 2px; }
     .node-group .iso-shape { stroke-linejoin: round; }
     #zoom-status-pill, .zoom-status-pill { border-radius: 20px !important; border-left: 0 !important; background: #262626 !important; }
+
+    /* ===================== v20 — Painel Vivo (Telemetria + Dialog nativo) ===================== */
+    .pill-toggle.live-btn {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+      font-weight: 700;
+    }
+    body:not(.light) .pill-toggle.live-btn { color: #34d399; }
+    .pill-toggle.live-btn.is-running {
+      border-color: rgba(16, 185, 129, 0.85);
+      background: rgba(16, 185, 129, 0.2);
+    }
+    .pill-toggle.live-btn.is-hitl {
+      border-color: rgba(245, 158, 11, 0.85);
+      background: rgba(245, 158, 11, 0.18);
+      color: #d97706;
+    }
+    body:not(.light) .pill-toggle.live-btn.is-hitl { color: #fbbf24; }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #10b981;
+      display: inline-block;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+      animation: livePulse 2s infinite;
+    }
+    .pill-toggle.live-btn.is-hitl .live-dot { background: #f59e0b; }
+    .pill-toggle.live-btn.is-offline .live-dot { background: #94a3b8; animation: none; }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot { animation: none; }
+    }
+    .tab-live-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.2);
+      color: #047857;
+    }
+    body:not(.light) .tab-live-chip { color: #6ee7b7; }
+    .flow-tab.active .tab-live-chip { background: rgba(255, 255, 255, 0.22); color: inherit; }
+
+    /* Native <dialog> (Modern Web Guidance: overscroll containment, scoped [open]) */
+    dialog.live-dialog {
+      margin: auto;
+      padding: 0;
+      width: min(760px, calc(100vw - 24px));
+      max-height: calc(100dvh - 32px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+    dialog.live-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog.live-dialog:modal { overscroll-behavior: contain; }
+    dialog.live-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .live-dlg-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .live-dlg-hdr h1 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .live-dlg-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .live-dlg-body {
+      padding: 16px 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overscroll-behavior: contain;
+    }
+    .live-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .live-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .live-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .live-card-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .live-card-main {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .live-card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .live-badge.ok { background: rgba(16, 185, 129, 0.16); color: #059669; }
+    body:not(.light) .live-badge.ok { color: #34d399; }
+    .live-badge.warn { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+    body:not(.light) .live-badge.warn { color: #fbbf24; }
+    .live-badge.info { background: rgba(56, 189, 248, 0.16); color: #0369a1; }
+    body:not(.light) .live-badge.info { color: #38bdf8; }
+    .live-badge.fail { background: rgba(239, 68, 68, 0.16); color: #b91c1c; }
+    body:not(.light) .live-badge.fail { color: #f87171; }
+    .live-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .live-probe-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 340px;
+    }
+    .live-probe-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .live-lessons {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .live-connect-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .live-input {
+      flex: 1;
+      min-width: 210px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .live-action-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .live-action-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .live-action-btn:hover { filter: brightness(1.06); }
   </style>
 </head>
 <body>
@@ -1335,9 +1569,10 @@
         <button id="tab-operacao" class="flow-tab" role="tab" aria-selected="false">Operação<span class="hide-sm">&nbsp;da Fábrica</span></button>
       </div>
       <div class="top-actions">
-        <button id="btn-here" class="pill-toggle here-btn" title="Ir ao marco atual P-12"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>P-12<span class="hide-sm">&nbsp;atual</span></button>
-        <button id="btn-cpm" class="pill-toggle active" title="Destacar Caminho Crítico (CPM)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>CPM</button>
-        <a id="btn-gantt" class="pill-toggle gantt-link" href="https://claude.ai/artifact/Nop4Poo5pTmgeH6s1hGnb2" title="Abrir o cronograma, o Gantt e o histograma de recursos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Gantt</a>
+        <button id="btn-live" type="button" class="pill-toggle live-btn" title="Abrir telemetria ao vivo, provas da Semana 1 e estágio operacional"><span class="live-dot" aria-hidden="true"></span><span id="btn-live-text">Vivo · F4-4</span></button>
+        <button id="btn-here" type="button" class="pill-toggle here-btn" title="Ir ao marco atual (F4-4 ou estágio ativo na Operação)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span id="btn-here-text">F4-4<span class="hide-sm">&nbsp;atual</span></span></button>
+        <button id="btn-cpm" type="button" class="pill-toggle active" title="Destacar Caminho Crítico (CPM)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></svg>CPM</button>
+        <a id="btn-gantt" class="pill-toggle gantt-link" href="../cronograma/" title="Abrir o cronograma, o Gantt e o histograma de recursos"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Gantt</a>
       </div>
     </header>
 
@@ -1396,6 +1631,20 @@
         <button class="lvl-btn" data-level="4" title="Nível 4: o detalhe de todas as subetapas"><b>4</b><span>Detalhe</span></button>
       </div>
     </footer>
+    <!-- Painel Vivo — Telemetria em tempo real, Semana 1 e Estágio Operacional (native <dialog>) -->
+    <dialog id="live-dialog" class="live-dialog" closedby="any" aria-labelledby="live-dialog-title">
+      <div class="live-dlg-hdr">
+        <div>
+          <h1 id="live-dialog-title"><span class="live-dot" aria-hidden="true"></span>Painel Vivo — Onde Estamos &amp; Operação</h1>
+          <div id="live-dialog-subtitle" class="live-dlg-sub">Sincronizando telemetria...</div>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="btn-icon" style="min-width:36px;height:36px;font-size:16px;" aria-label="Fechar painel vivo">✕</button>
+        </form>
+      </div>
+      <div id="live-dialog-body" class="live-dlg-body"></div>
+    </dialog>
+
     <!-- Human Action Checklist Modal (opens on 👤 click) -->
     <div id="human-modal-backdrop" class="human-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="human-modal-title">
       <div class="human-modal">
@@ -1803,26 +2052,26 @@
         modelNote = 'SQLite WAL + Pydantic v2 (Zero-LLM)';
       } else if (id === 'O-M2' || id.startsWith('M2-')) {
         claude = 0; agy = 12; humanMin = /T-04|HITL/i.test(text) ? 20 : 5; brl = id === 'O-M2' ? 28 : 14;
-        modelNote = 'gemini-2.5-pro + Nano Banana 2.1 (4 Ativos Canônicos)';
+        modelNote = 'gemini-4-hydrogen + Nano Banana 2.1 v1beta (4 Ativos Canônicos)';
       } else if (id === 'O-M3' || id.startsWith('M3-')) {
         claude = 0; agy = 18; humanMin = /T-06|HITL/i.test(text) ? 15 : 4; brl = id === 'O-M3' ? 6 : 2;
-        modelNote = 'gemini-2.5-pro (Roteiro D-53B + Showrunner_Critic)';
+        modelNote = 'gemini-4-hydrogen (Roteiro D-53B + Showrunner_Critic)';
       } else if (id === 'O-M4' || id.startsWith('M4-')) {
         claude = 0; agy = 10; humanMin = /DROPZONE|UNKNOWN/i.test(text) ? 25 : 5;
         brl = /GEMINI API/i.test(text) ? 72 : (/DROPZONE/i.test(text) ? 14 : (id === 'O-M4' ? 78 : 12));
-        modelNote = 'gemini-nano-banana-2.1 + gemini-omni-1.2-flash (ou Flow Dropzone)';
+        modelNote = 'gemini-nano-banana-2.1 + gemini-omni-1.2-flash v1beta (ou Flow Dropzone)';
       } else if (id === 'O-M5' || id.startsWith('M5-')) {
         claude = /TIEBREAKER|Anthropic/i.test(text) ? 16 : 4; agy = 14; humanMin = 2; brl = id === 'O-M5' ? 18 : 6;
-        modelNote = 'DINOv2/CLIP ($0) → VLM Gemini Base64 → Claude Sonnet Tiebreaker';
+        modelNote = 'LocalPerceptualFilter ($0) → gemini-3.5-flash-lite VLM → Claude Tiebreaker';
       } else if (id === 'O-M6' || id.startsWith('M6-')) {
         claude = 0; agy = 0; humanMin = 0; brl = 0;
-        modelNote = '100% Local no Mac Mini (WhisperX + FFmpeg + g03_checks, R$ 0)';
+        modelNote = '100% Local no Mac Mini (WhisperX + FFmpeg + media_inspector, R$ 0)';
       } else if (id === 'O-M7' || id.startsWith('M7-')) {
         claude = 0; agy = 0; humanMin = /T-31|HITL/i.test(text) ? 10 : 2; brl = 0;
         modelNote = 'FastAPI UI HITL M-05 + Telegram/WhatsApp (R$ 0)';
       } else if (id === 'O-M8' || id.startsWith('M8-')) {
         claude = 0; agy = 6; humanMin = /UNKNOWN/i.test(text) ? 10 : 3; brl = 1;
-        modelNote = 'Meta Graph API + AAR 4 Perguntas (gemini-2.5-flash)';
+        modelNote = 'Meta Graph API (T5 em aberto) + AAR 4 Perguntas (gemini-3.5-flash-lite)';
       } else if (node.type === 'manual') {
         claude = 8; agy = 8; humanMin = 30; brl = 5;
         modelNote = 'Ação Humana Direta / Aprovação';
@@ -1995,7 +2244,7 @@
         parent: null,
         family: 'criacao',
         title: 'Criação da Fábrica — Visão Mestre (Brainstorm → 100% Autônoma)',
-        subtitle: '5 Fases expansíveis • Caminho Crítico (CPM) • Marco pulsante 📍 P-12 (Go-Live Mac Mini)',
+        subtitle: '5 Fases expansíveis • Caminho Crítico (CPM) • Marco pulsante 📍 F4-4 (Canon Lock) • Painel Vivo',
         colGap: 430,
         rowGap: 255,
         nodes: [
@@ -2081,20 +2330,20 @@
             uses: 'git tag v0.1.0-mvp, pytest, ruff, mypy, AST scanner',
             whereRuns: 'GitHub + ~/fabrica-transmidia'
           }),
-          N('C-F4', 'subprocess', 4, 2, 'FASE 4 • P-12', 'Go-Live Mac Mini & Piloto #1 A/B', '📍 VOCÊ ESTÁ AQUI', {
+          N('C-F4', 'subprocess', 4, 2, 'FASE 4 • F4-4', 'Go-Live & Piloto #1 A/B', '📍 VOCÊ ESTÁ AQUI', {
             cpm: true, here: true, subflowId: 'sub_f4',
-            what: 'Fase atual (Marco P-12): corrigir os 3 bugs de scripts/week1_probe.py, executar os 6 testes empíricos live no Mac Mini, congelar canon/livro_01/canon.json e rodar o Piloto #1 A/B (flow_dropzone vs. gemini_api).',
-            whoCreates: 'Operador (Bruno) + Antigravity no Mac Mini',
-            whoApproves: 'Sponsor (Validação Empírica + Aprovação Piloto #1)',
-            access: 'Acesso via SSH (túnel SSH até o Mac Mini); .env com chmod 600; notebook sem artefatos locais.',
-            uses: 'scripts/week1_probe.py --live, tts.py, gemini_api.py, instagram_publisher.py, rsync --remove-source-files',
-            whereRuns: 'Mac Mini + Navegador no Notebook via túnel SSH',
+            what: 'Fase atual (Marco F4-4 — Canon Lock): 3 bugs de week1_probe.py corrigidos + 5/6 probes empíricos validados ao vivo (T1, T2, T3, T4 e T6 por US$ 0.6660; T5 Instagram mantido em aberto aguardando escolha da conta). Próximo passo: congelar canon/livro_01/canon.json (4 ativos canônicos, incluindo Prop_Kit) e rodar o Piloto #1 A/B.',
+            whoCreates: 'Operador + Antigravity',
+            whoApproves: 'Sponsor (T-04 Canon Lock + Aprovação Piloto #1)',
+            access: 'Credenciais isoladas em .env (chmod 600); painel vivo via live_status.json e API local 127.0.0.1:8000.',
+            uses: 'scripts/week1_probe.py --live (5/6 OK), media_inspector.py, gemini_api.py (v1beta), tts.py, continuity_qa.py',
+            whereRuns: 'Ambiente Local + APIs Google/ElevenLabs',
             subtasks: [
-              'Provisionamento Mac Mini + túnel SSH 8000 + .env chmod 600',
-              'Diagnóstico dos 3 bugs em scripts/week1_probe.py (--test 4 --live)',
-              '📍 P-12 ATUAL: Aplicar prompt de correção no Antigravity',
-              'Concluir 6 testes empíricos (week1_probe.py --live)',
-              'Congelar canon/livro_01/canon.json e executar Piloto #1 A/B'
+              '✅ Infra local + .env chmod 600 + 125 testes verdes (ruff/mypy/AST OK)',
+              '✅ Fix week1_probe.py + gemini_api.py (v1beta, str(uri), modelos 3.5/4)',
+              '✅ Validação Semana 1: 5/6 verdes (US$ 0.6660) · T5 Instagram em aberto',
+              '📍 F4-4 ATUAL: Congelar canon/livro_01/canon.json (4 Ativos Canônicos)',
+              'Rodar Piloto #1 A/B (flow_dropzone vs. gemini_api) em M1–M7'
             ]
           }),
           N('C-DEC2', 'decision', 3, 2, 'GATE PILOTO', '6 Probes Live & Piloto #1 OK?', 'Go para Produção?', {
@@ -2571,55 +2820,56 @@
 
       sub_f4: {
         id: 'sub_f4', parent: 'criacao_master', family: 'criacao',
-        title: 'Subfluxo F4 — Go-Live Mac Mini & Piloto #1 A/B (📍 P-12 ATUAL)',
-        subtitle: 'Correção dos 3 bugs de week1_probe.py → 6 Probes Live → canon.json → Piloto #1 A/B',
+        title: 'Subfluxo F4 — Go-Live & Piloto #1 A/B (📍 F4-4 ATUAL)',
+        subtitle: 'Fix week1_probe ✅ → 5/6 Probes Live ✅ (US$ 0.6660 · T5 em aberto) → 📍 canon.json → Piloto #1 A/B',
         colGap: 340, rowGap: 195,
         nodes: [
-          N('F4-S', 'terminator', 0, 1, 'INÍCIO F4', 'Start Go-Live (Mac Mini)', 'Infra Mac Mini', {
-            cpm: true, what: 'Inicia a operação live exclusivamente no Mac Mini com notebook 100% limpo.',
-            whoCreates: 'Operador (Bruno)', whoApproves: 'Operador', access: 'SSH túnel 8000:localhost:8000; .env chmod 600.', uses: 'túnel SSH até o Mac Mini, rsync --remove-source-files', whereRuns: 'Mac Mini + Notebook'
+          N('F4-S', 'terminator', 0, 1, 'INÍCIO F4 ✅', 'Start Go-Live', 'Infra Pronta', {
+            cpm: true, what: 'Inicia a validação empírica live no ambiente de produção local com credenciais isoladas em .env (chmod 600).',
+            whoCreates: 'Operador', whoApproves: 'Operador', access: '.env chmod 600; FastAPI restrito a 127.0.0.1:8000.', uses: 'uv, FFmpeg, FastAPI local', whereRuns: 'Ambiente Local'
           }),
-          N('F4-1', 'process', 1, 1, 'DIAGNÓSTICO', 'Probe --test 4 --live (3 Bugs)', 'Achados Sprint 4B', {
+          N('F4-1', 'process', 1, 1, 'DIAGNÓSTICO ✅', 'Probe --test 4 --live (3 Bugs)', 'Concluído', {
             cpm: true, what: 'Diagnóstico concluído: (1) retornou BLOCKED_MISSING_CREDENTIALS sem carregar .env e gravou 2 WAVs silenciosos (16044B, -91.0 dB); (2) somou estimated_cost_usd ($0.15) em total_spent_usd com actual_cost_usd=0.0; (3) não chamava os motores reais S5/S6 (tts.py, gemini_api.py, instagram_publisher.py).',
-            whoCreates: 'Execução week1_probe.py + Auditoria Arquiteto', whoApproves: 'Operador (Prompt de Fix pronto)', access: 'Logs locais em ~/fabrica-transmidia.', uses: 'scripts/week1_probe.py --test 4 --live', whereRuns: 'Mac Mini'
+            whoCreates: 'Execução week1_probe.py + Auditoria', whoApproves: 'Operador', access: 'Logs locais.', uses: 'scripts/week1_probe.py --test 4 --live', whereRuns: 'Ambiente Local'
           }),
-          N('F4-2', 'manual', 2, 1, '📍 P-12 ATUAL', 'Aplicar Fix week1_probe.py', 'VOCÊ ESTÁ AQUI', {
+          N('F4-2', 'process', 2, 1, 'FIX APLICADO ✅', 'Fix week1_probe & gemini_api', '125 testes verdes', {
+            cpm: true,
+            what: 'CONCLUÍDO (commits a450c7d, ca72825, 26d87b8, 1ecdaf4): .env automático (override=False), validação real em media_inspector.validate_audible_audio (zero WAV silencioso), actual_cost_usd estrito, api_version="v1beta" + files.download(str(uri)) no GeminiApiAdapter e migração de gemini-2.5-* para gemini-3.5-flash-lite e gemini-4-hydrogen.',
+            whoCreates: 'Antigravity + Operador', whoApproves: 'pytest (125 passed) + ruff + mypy', access: 'Código auditado em main.', uses: 'python-dotenv, media_inspector.py, tts.py, gemini_api.py, llm_factory.py', whereRuns: 'Ambiente Local + GitHub'
+          }),
+          N('F4-3', 'process', 3, 1, 'PROBES ✅ 5/6', 'Testes Empíricos Live (Semana 1)', 'US$ 0.6660 • T5 aberto', {
+            cpm: true, what: '5/6 VALIDADOS AO VIVO (total real US$ 0.6660 / teto $2.00): T1 Omni 1.2 Flash 720p ($0.28) vs 360p ($0.092) PROBED (lição: sem Prop_Kit, frigideiras saíram com 2 cabos); T2 first_frame+reference_images PROBED ($0.28, OMNI_ALLOW_FRAME_WITH_REFS=true); T3 Interactions API gemini-3.5-flash-lite PROBED ($0.0005); T4 Voz PT-BR Gemini TTS (5.69s/-0.7dB) + ElevenLabs clonada (4.04s/-1.0dB) PROBED ($0.0127); T5 Instagram PENDENTE/EM ABERTO aguardando escolha da conta; T6 VLM QA + LocalPerceptualFilter CALIBRATED ($0.0008, accuracy=1.0, reprovou as frigideiras de 2 cabos).',
+            whoCreates: 'scripts/week1_probe.py --live', whoApproves: 'Validadores automáticos + Operador', access: 'Credenciais isoladas em .env (chmod 600).', uses: 'Gemini Interactions API v1beta, ElevenLabs voz clonada, AgentContinuityQAGuardian, media_inspector.py', whereRuns: 'Ambiente Local + APIs Externas'
+          }),
+          N('F4-DEC', 'decision', 4, 1, 'GATE PROBE ✅', 'Probes M1–M7 Verdes? (T5 aberto)', '5/6 OK • M1–M7 Go', {
+            cpm: true, what: 'APROVADO PARA M1–M7: áudio real validado (> -60 dB), contabilidade exata de actual_cost_usd ($0.6660), vídeo 9:16 v1beta baixado com SHA-256 e VLM QA com 100% de acurácia. Teste 5 (Instagram) mantido oficialmente em aberto nos controles até escolha da conta para M8.',
+            whoCreates: 'week1_probe.py + media_inspector.py', whoApproves: 'Operador', access: 'Relatório local + STATUS.md + live_status.json.', uses: 'media_inspector.py + FinOps ledger + STATUS.md', whereRuns: 'Ambiente Local'
+          }),
+          N('F4-4', 'manual', 5, 1, '📍 F4-4 ATUAL', 'Congelar canon/livro_01/canon.json', 'VOCÊ ESTÁ AQUI', {
             cpm: true, here: true,
-            what: 'PASSO IMEDIATO ATUAL: Enviar o prompt de correção ao Antigravity no Mac Mini para carregar .env automaticamente, não gravar WAV silencioso em falha, contabilizar apenas actual_cost_usd e plugar os motores reais das Sprints 5–6.',
-            whoCreates: 'Operador (Bruno) → Antigravity', whoApproves: 'Operador + pytest', access: 'Edição controlada em ~/fabrica-transmidia/scripts/week1_probe.py.', uses: 'Antigravity + python-dotenv + tts.py + gemini_api.py + instagram_publisher.py', whereRuns: 'Mac Mini'
-          }),
-          N('F4-3', 'process', 3, 1, '6 PROBES', 'Rodar 6 Testes Empíricos Live', 'week1_probe.py --live', {
-            cpm: true, what: 'Executa os 6 testes empíricos ponta a ponta com credenciais reais (LLM, TTS, geração de mídia, WhisperX/FFmpeg, QA VLM e integração Meta/Notificações).',
-            whoCreates: 'scripts/week1_probe.py --live', whoApproves: 'Validadores automáticos + Operador', access: 'Credenciais isoladas em .env (chmod 600).', uses: 'Google Cloud/Gemini API, ElevenLabs/TTS, Meta Graph API, Telegram/WhatsApp', whereRuns: 'Mac Mini + APIs Externas'
-          }),
-          N('F4-DEC', 'decision', 4, 1, 'GATE PROBE', '6/6 Probes Empíricos Verdes?', 'Zero WAV silencioso?', {
-            cpm: true, what: 'Confirma áudio real (> -91 dB), contabilidade exata de actual_cost_usd e resposta limpa de todos os motores reais.',
-            whoCreates: 'week1_probe.py', whoApproves: 'Operador', access: 'Relatório local de probe.', uses: 'media_inspector.py + FinOps ledger', whereRuns: 'Mac Mini'
-          }),
-          N('F4-4', 'manual', 5, 1, 'CANON LOCK', 'Congelar canon/livro_01/canon.json', '4 Ativos Canônicos', {
-            cpm: true, what: 'Aprova e congela os 4 ativos canônicos do Livro 01 (DUPLA_Height_Sheet, Set_Plates, Prop_Kit+Hero_Dish, Hands_Sheet) em modo read-only.',
-            whoCreates: 'Operador + M2', whoApproves: 'Operador (T-04 HITL)', access: 'Hard Lock pós-congelamento.', uses: 'canon/livro_01/canon.json + UI HITL M-05', whereRuns: 'Mac Mini + Navegador via SSH'
+            what: 'PASSO IMEDIATO ATUAL: Aprovar e congelar os 4 ativos canônicos do Livro 01 (DUPLA_Height_Sheet, Set_Plates, Prop_Kit+Hero_Dish, Hands_Sheet) em modo read-only. Lição do T1: o Prop_Kit trava a geometria real dos utensílios (evitando mutações como frigideira de 2 cabos) antes de gerar qualquer vídeo.',
+            whoCreates: 'Operador + M2', whoApproves: 'Operador (T-04 HITL)', access: 'Hard Lock pós-congelamento (zero fotos de pessoas reais).', uses: 'canon/livro_01/canon.json + UI HITL M-05', whereRuns: 'Ambiente Local + Navegador'
           }),
           N('F4-5', 'process', 6, 1, 'PILOTO #1 A/B', 'Rodar Piloto #1 A/B', 'Dropzone vs Gemini API', {
-            cpm: true, what: 'Produz o primeiro Reel completo comparando flow_dropzone (teto $2,50) versus gemini_api (teto $14,00, abatimento $10/mês GCP) em custo, tempo e qualidade G-03.',
-            whoCreates: 'Fábrica Completa (M1–M8)', whoApproves: 'Sponsor (T-04, T-06, T-31)', access: 'Execução em Estágio 1 HITL.', uses: 'MediaProviderAdapter dual + FinOps CoQ/EVM', whereRuns: 'Mac Mini + Flow Web + Gemini API'
+            cpm: true, what: 'Produz o primeiro Reel completo comparando flow_dropzone (teto $2,50) versus gemini_api (teto $14,00) em custo, tempo e qualidade G-03. Acompanhe o estágio M1–M7 em tempo real no botão Vivo do painel.',
+            whoCreates: 'Fábrica Completa (M1–M7; M8 após T5)', whoApproves: 'Sponsor (T-04, T-06, T-31)', access: 'Execução em Estágio 1 HITL.', uses: 'MediaProviderAdapter dual + FinOps CoQ/EVM + Painel Vivo', whereRuns: 'Ambiente Local + Flow Web + Gemini API'
           }),
           N('F4-DOC', 'document', 6, 2, 'RELATÓRIO A/B', 'Dossiê Piloto #1 + canon.json', 'Decisão de Escala', {
-            what: 'Consolida custos reais USD/BRL, scores VLM M5, métricas G-03-R3/R4 e retenção 24h/72h/7d do Piloto #1.',
-            whoCreates: 'FinOps Engine + T-32B', whoApproves: 'Sponsor', access: 'SQLite WAL + D-67.', uses: 'D-67 Retention_Lessons_Ledger', whereRuns: 'Mac Mini'
+            what: 'Consolida custos reais USD/BRL, scores VLM M5, métricas G-03-R3/R4 e retenção 24h/72h/7d do Piloto #1 (após fechamento do T5 Instagram).',
+            whoCreates: 'FinOps Engine + T-32B', whoApproves: 'Sponsor', access: 'SQLite WAL + D-67.', uses: 'D-67 Retention_Lessons_Ledger', whereRuns: 'Ambiente Local'
           }),
           N('F4-E', 'terminator', 7, 1, 'FIM F4', 'Avança para Fase 5 (Graduação)', 'Go-Live Concluído', {
             cpm: true, what: 'Marca a transição oficial do piloto para operação recorrente monitorada.',
-            whoCreates: 'Sponsor', whoApproves: 'Sponsor', access: 'AutonomyPolicy Estágio 1.', uses: 'D-67 + canon.json', whereRuns: 'Mac Mini'
+            whoCreates: 'Sponsor', whoApproves: 'Sponsor', access: 'AutonomyPolicy Estágio 1.', uses: 'D-67 + canon.json', whereRuns: 'Ambiente Local'
           })
         ],
         edges: [
-          E('F4-S', 'F4-1', 'Executado', 'normal', true),
-          E('F4-1', 'F4-2', '3 Bugs Mapeados', 'normal', true),
-          E('F4-2', 'F4-3', 'Fix Aplicado', 'normal', true),
-          E('F4-3', 'F4-DEC', 'Auditar', 'normal', true),
+          E('F4-S', 'F4-1', 'Executado ✅', 'normal', true),
+          E('F4-1', 'F4-2', '3 Bugs Mapeados ✅', 'normal', true),
+          E('F4-2', 'F4-3', 'Fix Aplicado ✅', 'normal', true),
+          E('F4-3', 'F4-DEC', 'Auditar ✅', 'normal', true),
           E('F4-DEC', 'F4-2', 'NÃO (Ajustar)', 'reject', false),
-          E('F4-DEC', 'F4-4', 'SIM (6/6 OK)', 'normal', true),
+          E('F4-DEC', 'F4-4', 'SIM (5/6 OK • T5 aberto)', 'normal', true),
           E('F4-4', 'F4-5', 'canon.json Lock', 'normal', true),
           E('F4-5', 'F4-DOC', 'Gera', 'data', false),
           E('F4-5', 'F4-E', 'Piloto Aprovado', 'normal', true)
@@ -3892,7 +4142,7 @@
     const MACRO_GROUPS = {
       criacao_master: [
         { title: '1. FUNDAÇÃO, SPECS & INFRA PARALELA', nodeIds: ['C-START', 'C-F1', 'C-DOC1', 'C-F2', 'C-DEC1', 'C-INFRA', 'C-CANON-PREP'] },
-        { title: '2. ENGENHARIA (SPRINTS 1–6) & GO-LIVE (P-12)', nodeIds: ['C-F3', 'C-DOC2', 'C-F4'] },
+        { title: '2. ENGENHARIA (SPRINTS 1–6) & GO-LIVE (F4-4)', nodeIds: ['C-F3', 'C-DOC2', 'C-F4'] },
         { title: '3. VALIDAÇÃO, ESCALA AUTÔNOMA & TRANSMÍDIA', nodeIds: ['C-DEC2', 'C-F5', 'C-CB', 'C-TRANS', 'C-END'] }
       ],
       operacao_master: [
@@ -4231,10 +4481,12 @@
       g.appendChild(tg);
 
       if (node.here && rec.kind !== 'chain') {
+        const labelTxt = node.liveBadge || '📍 VOCÊ ESTÁ AQUI';
+        const pillW = Math.max(144, Math.min(230, labelTxt.length * 7.6 + 24));
         const hereBadge = svgEl('g', { transform: `translate(0, ${-h / 2 - 18})`, 'pointer-events': 'none' });
-        hereBadge.appendChild(svgEl('rect', { x: -72, y: -11, width: 144, height: 22, rx: 11, fill: 'var(--here)', stroke: 'none' }));
+        hereBadge.appendChild(svgEl('rect', { x: -pillW / 2, y: -11, width: pillW, height: 22, rx: 11, fill: node.liveColor || 'var(--here)', stroke: 'none' }));
         const ht = svgEl('text', { x: 0, y: 4, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': 10.5, 'font-weight': 600 });
-        ht.textContent = '📍 VOCÊ ESTÁ AQUI';
+        ht.textContent = labelTxt;
         hereBadge.appendChild(ht);
         g.appendChild(hereBadge);
       }
@@ -6267,11 +6519,402 @@
       rebuildKeepingView();
     });
 
+    // =========================================================================
+    // 13B. PAINEL VIVO (v20) — TELEMETRIA EM TEMPO REAL (live_status.json / FastAPI)
+    // =========================================================================
+    const LIVE_STORAGE_KEY = 'fabrica_om_live_endpoint_v20';
+    const DEFAULT_LOCAL_API_URL = 'http://127.0.0.1:8000/api/live-status';
+    const liveDialog = document.getElementById('live-dialog');
+    const liveDialogSubtitle = document.getElementById('live-dialog-subtitle');
+    const liveDialogBody = document.getElementById('live-dialog-body');
+    const btnLive = document.getElementById('btn-live');
+    const btnLiveText = document.getElementById('btn-live-text');
+    const btnHereText = document.getElementById('btn-here-text');
+
+    const FALLBACK_LIVE_STATUS = {
+      schema_version: '1.0',
+      panel_version: 'v20',
+      updated_at: '2026-12-12T05:23:00Z',
+      source: 'snapshot_json',
+      creation: {
+        current_phase: 'C-F4',
+        current_subflow: 'sub_f4',
+        current_node: 'F4-4',
+        current_label: 'F4-4 · Canon Lock',
+        mvp_tag: 'v0.1.0-mvp+',
+        completed_sprints: 6,
+        total_sprints: 6,
+        summary: 'Sprints 1–6 (125+ testes verdes) e Validação Semana 1 (5/6 probes live verdes por US$ 0.6660) concluídos. Próximo marco: congelar canon/livro_01/canon.json (4 ativos canônicos) e rodar Piloto #1 A/B. Teste 5 (Instagram) mantido em aberto.'
+      },
+      week1_total_spent_usd: 0.666,
+      week1_budget_cap_usd: 2.0,
+      week1_probes: [
+        { test_id: 1, code: 'T1', title: 'Gemini Omni 1.2 Flash (720p vs 360p)', status: 'PROBED', actual_cost_usd: 0.372, finding: '720p ($0.28) e 360p ($0.092) baixados com SHA-256 via v1beta. Sem Prop_Kit no prompt cru, frigideiras saíram com 2 cabos — reforça Prop_Kit em M3/M4 e QA em M5.' },
+        { test_id: 2, code: 'T2', title: 'Compatibilidade first_frame + reference_images', status: 'PROBED', actual_cost_usd: 0.28, finding: 'combined_payload_verified=true (9:16 4s). Confirmado OMNI_ALLOW_FRAME_WITH_REFS=true no .env.' },
+        { test_id: 3, code: 'T3', title: 'Conectividade LLM (gemini_api / Interactions API)', status: 'PROBED', actual_cost_usd: 0.0005, finding: 'gemini-3.5-flash-lite respondeu OK via Interactions API. Defaults migrados de gemini-2.5-* para gemini-3.5-flash-lite e gemini-4-hydrogen.' },
+        { test_id: 4, code: 'T4', title: 'Voz PT-BR cego (Gemini TTS vs ElevenLabs)', status: 'PROBED', actual_cost_usd: 0.0127, finding: 'Gemini 3.8 Flash TTS (5.69s, -0.7 dB) + ElevenLabs voz clonada (4.04s, -1.0 dB) validados por media_inspector.validate_audible_audio.' },
+        { test_id: 5, code: 'T5', title: 'Instagram Resumable Upload & is_ai_generated', status: 'DEFERRED_OPEN', actual_cost_usd: 0.0, finding: 'PENDENTE / EM ABERTO: aguardando escolha da conta Instagram. Bloqueia apenas publicação automática em M8; M1–M7 e Piloto #1 liberados.' },
+        { test_id: 6, code: 'T6', title: 'Calibração VLM + Pré-filtro Perceptual (M5)', status: 'CALIBRATED', actual_cost_usd: 0.0008, finding: 'AgentContinuityQAGuardian (gemini-3.5-flash-lite) + LocalPerceptualFilter atingiu accuracy=1.0 (3/3 frames), reprovando automaticamente as frigideiras com 2 cabos.' }
+      ],
+      lessons_learned: [
+        'Interactions API v1beta obrigatória para vídeo/voz: gemini-omni-1.2-flash e gemini-3.8-flash-tts exigem api_version="v1beta" e files.download(file=str(uri)).',
+        'Modelos LLM vigentes: gemini-2.5-* descontinuado; pipeline migrado para gemini-3.5-flash-lite (Flash/QA) e gemini-4-hydrogen (Pro).',
+        'Consistência de props exige Prop_Kit + M5 QA: sem ativos canônicos, frigideira saiu com 2 cabos no T1 e o VLM QA (T6) reprovou automaticamente com 100% de acurácia ($0.00076).',
+        'Compatibilidade confirmada no T2: first_frame + reference_images funcionam juntos em gemini-omni-1.2-flash (OMNI_ALLOW_FRAME_WITH_REFS=true).',
+        'Áudio real verificado sem falsos positivos: media_inspector.validate_audible_audio (ffprobe + volumedetect > -60 dB) bloqueia WAVs silenciosos.',
+        'Pendência controlada: Teste 5 (Instagram) mantido em aberto nos controles até escolha da conta de publicação.'
+      ],
+      operation: {
+        status: 'IDLE',
+        active_episode_id: null,
+        active_stage: null,
+        active_node_id: null,
+        active_subflow_id: null,
+        media_provider: null,
+        pending_gates: [],
+        spent_usd: 0.0,
+        spent_brl: 0.0,
+        budget_cap_usd: 2.5,
+        wip_active: 0,
+        max_wip: 2,
+        recent_episodes: []
+      }
+    };
+
+    const liveState = {
+      data: FALLBACK_LIVE_STATUS,
+      endpoint: (() => {
+        try { return localStorage.getItem(LIVE_STORAGE_KEY) || './live_status.json'; } catch (e) { return './live_status.json'; }
+      })(),
+      lastSyncAt: null,
+      lastError: null,
+      pollTimer: null
+    };
+
+    function formatUtcShort(isoStr) {
+      if (!isoStr) return 'agora';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return String(isoStr);
+      return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function probeBadgeMeta(status) {
+      if (status === 'PROBED' || status === 'CALIBRATED') return { cls: 'ok', label: status };
+      if (status === 'DEFERRED_OPEN') return { cls: 'warn', label: 'PENDENTE / EM ABERTO' };
+      if (status === 'FAILED') return { cls: 'fail', label: 'FAILED' };
+      return { cls: 'info', label: status || 'PENDING' };
+    }
+
+    function opStatusMeta(status) {
+      if (status === 'RUNNING') return { cls: 'ok', label: 'EM EXECUÇÃO' };
+      if (status === 'WAITING_HITL') return { cls: 'warn', label: 'AGUARDANDO HITL' };
+      if (status === 'COMPLETED') return { cls: 'ok', label: 'CONCLUÍDO' };
+      if (status === 'FAILED') return { cls: 'fail', label: 'FALHA / PAUSADO' };
+      return { cls: 'info', label: 'PRONTA (IDLE)' };
+    }
+
+    function jumpToOperationStage(nodeId) {
+      if (!nodeId) {
+        openDiagram('operacao_master');
+        return;
+      }
+      if (state.currentDiagramId !== 'operacao_master') openDiagram('operacao_master');
+      state.focusUid = nodeId;
+      if (!view.openSubs.has(nodeId)) onNodeBodyTap(nodeId);
+      else frameCluster(nodeId);
+    }
+
+    function applyLiveStatusToDiagrams(data) {
+      const op = (data && data.operation) || {};
+      const creation = (data && data.creation) || {};
+      const activeNodeId = op.active_node_id || null;
+      const isOpActive = Boolean(activeNodeId && (op.status === 'RUNNING' || op.status === 'WAITING_HITL'));
+
+      // Atualiza destaque ao vivo em operacao_master (O-M1..O-M8)
+      const opMaster = DIAGRAMS.operacao_master;
+      let changed = false;
+      if (opMaster && Array.isArray(opMaster.nodes)) {
+        opMaster.nodes.forEach(n => {
+          const shouldBeHere = isOpActive && n.id === activeNodeId;
+          const nextBadge = shouldBeHere
+            ? (op.status === 'WAITING_HITL' ? `⏸ HITL · ${op.active_stage || n.code}` : `⚡ AO VIVO · ${op.active_stage || n.code}`)
+            : null;
+          const nextColor = shouldBeHere
+            ? (op.status === 'WAITING_HITL' ? '#d97706' : '#059669')
+            : null;
+          if (Boolean(n.here) !== shouldBeHere || n.liveBadge !== nextBadge || n.liveColor !== nextColor) {
+            n.here = shouldBeHere;
+            n.liveBadge = nextBadge;
+            n.liveColor = nextColor;
+            changed = true;
+          }
+        });
+      }
+
+      // Atualiza destaque na aba Operação e no botão Vivo / Marco atual
+      const existingChip = tabOperacao.querySelector('.tab-live-chip');
+      if (existingChip) existingChip.remove();
+      if (isOpActive) {
+        const chip = document.createElement('span');
+        chip.className = 'tab-live-chip';
+        chip.textContent = `● ${op.active_stage || activeNodeId}`;
+        tabOperacao.appendChild(chip);
+      }
+
+      btnLive.classList.remove('is-running', 'is-hitl', 'is-offline');
+      if (liveState.lastError) {
+        btnLive.classList.add('is-offline');
+      } else if (op.status === 'WAITING_HITL') {
+        btnLive.classList.add('is-hitl');
+      } else if (op.status === 'RUNNING') {
+        btnLive.classList.add('is-running');
+      }
+
+      if (isOpActive) {
+        const epShort = (op.active_episode_id || 'EP').slice(0, 14);
+        btnLiveText.textContent = `${op.status === 'WAITING_HITL' ? 'HITL' : 'Ao vivo'} · ${op.active_stage}`;
+        btnHereText.innerHTML = `${escapeHtml(op.active_stage)}<span class="hide-sm">&nbsp;${escapeHtml(epShort)}</span>`;
+      } else {
+        const cLabel = creation.current_node || 'F4-4';
+        btnLiveText.textContent = `Vivo · ${cLabel}`;
+        btnHereText.innerHTML = `${escapeHtml(cLabel)}<span class="hide-sm">&nbsp;atual</span>`;
+      }
+
+      if (changed && state.currentDiagramId === 'operacao_master') {
+        rebuildKeepingView();
+      }
+      if (liveDialog && liveDialog.open) {
+        renderLiveDialog();
+      }
+    }
+
+    function renderLiveDialog() {
+      const data = liveState.data || FALLBACK_LIVE_STATUS;
+      const creation = data.creation || {};
+      const op = data.operation || {};
+      const opMeta = opStatusMeta(op.status);
+      const isLocalApi = liveState.endpoint !== './live_status.json';
+      const syncLabel = liveState.lastError
+        ? `Offline/Fallback (${liveState.lastError})`
+        : `${data.source === 'fastapi_live' ? 'FastAPI Local ao vivo' : 'Snapshot live_status.json'} · atualizado ${formatUtcShort(data.updated_at)}`;
+      liveDialogSubtitle.textContent = syncLabel;
+
+      const probesHtml = (data.week1_probes || []).map(p => {
+        const bm = probeBadgeMeta(p.status);
+        return `<div class="live-probe-row">
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:13px;">${escapeHtml(p.code)} — ${escapeHtml(p.title)}</div>
+            <div class="live-card-meta" style="margin-top:2px;">${escapeHtml(p.finding)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
+            <span class="live-badge ${bm.cls}">${escapeHtml(bm.label)}</span>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">US$ ${Number(p.actual_cost_usd || 0).toFixed(4)}</span>
+          </div>
+        </div>`;
+      }).join('');
+
+      const lessonsHtml = (data.lessons_learned || []).map(l => `<li>${escapeHtml(l)}</li>`).join('');
+
+      const recentHtml = (op.recent_episodes && op.recent_episodes.length)
+        ? op.recent_episodes.map(ep => `
+            <div class="live-probe-row">
+              <div>
+                <div style="font-weight:700;font-size:12.5px;">${escapeHtml(ep.episode_id)} <span style="color:var(--text-muted);font-weight:500;">(${escapeHtml(ep.media_provider)})</span></div>
+                <div class="live-card-meta">Estágio <b>${escapeHtml(ep.current_stage)}</b> · Status ${escapeHtml(ep.status)} · US$ ${Number(ep.spent_usd || 0).toFixed(4)} / $${Number(ep.budget_cap_usd || 0).toFixed(2)}</div>
+              </div>
+              ${ep.node_id ? `<button type="button" class="live-action-btn" data-jump-op="${escapeHtml(ep.node_id)}">Ver ${escapeHtml(ep.current_stage)}</button>` : ''}
+            </div>
+          `).join('')
+        : `<div class="live-card-meta">Nenhum episódio em execução no banco ainda. Ao iniciar o Piloto #1 ou a API local, o estágio atual (M1–M8), portões HITL e gasto FinOps aparecem automaticamente aqui e pulsam no fluxograma de Operação.</div>`;
+
+      const gatesText = (op.pending_gates && op.pending_gates.length)
+        ? `Portões HITL pendentes: <b>${escapeHtml(op.pending_gates.join(', '))}</b>`
+        : 'Nenhum portão HITL bloqueado agora.';
+
+      liveDialogBody.innerHTML = `
+        <div class="live-grid">
+          <div class="live-card">
+            <div class="live-card-label">Criação da Fábrica</div>
+            <div class="live-card-main">📍 ${escapeHtml(creation.current_label || 'F4-4 · Canon Lock')}</div>
+            <div class="live-card-meta">${escapeHtml(creation.summary || '')}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <span class="live-badge ok">Sprints ${Number(creation.completed_sprints || 6)}/${Number(creation.total_sprints || 6)}</span>
+              <span class="live-badge ok">Semana 1: US$ ${Number(data.week1_total_spent_usd || 0).toFixed(4)} / $${Number(data.week1_budget_cap_usd || 2).toFixed(2)}</span>
+              <button type="button" class="live-action-btn" id="live-go-creation">Abrir F4-4 no fluxo</button>
+            </div>
+          </div>
+          <div class="live-card">
+            <div class="live-card-label">Operação ao Vivo (M1–M8)</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div class="live-card-main">${op.active_episode_id ? `${escapeHtml(op.active_episode_id)} · ${escapeHtml(op.active_stage || 'M1')}` : 'Pronta para Piloto #1'}</div>
+              <span class="live-badge ${opMeta.cls}">${escapeHtml(opMeta.label)}</span>
+            </div>
+            <div class="live-card-meta">
+              WIP ativo: <b>${Number(op.wip_active || 0)}/${Number(op.max_wip || 2)}</b> · Gasto episódio: <b>US$ ${Number(op.spent_usd || 0).toFixed(4)}</b> (R$ ${Number(op.spent_brl || 0).toFixed(2)}) / teto $${Number(op.budget_cap_usd || 2.5).toFixed(2)}<br />
+              ${gatesText}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">
+              <button type="button" class="live-action-btn primary" id="live-go-op">${op.active_node_id ? `Ir para ${escapeHtml(op.active_stage)} ao vivo` : 'Abrir fluxo Operação (M1–M8)'}</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="live-section-title">
+            <span>Validação Empírica Semana 1 (5/6 ativos validados · T5 em aberto)</span>
+            <span style="font-family:var(--font-mono);">Total US$ ${Number(data.week1_total_spent_usd || 0).toFixed(4)}</span>
+          </div>
+          <div class="live-probe-list">${probesHtml}</div>
+        </div>
+
+        <div>
+          <div class="live-section-title"><span>Episódios na Operação</span></div>
+          <div class="live-probe-list">${recentHtml}</div>
+        </div>
+
+        <div>
+          <div class="live-section-title"><span>Lições Aprendidas Validadas</span></div>
+          <ul class="live-lessons">${lessonsHtml}</ul>
+        </div>
+
+        <div class="live-card">
+          <div class="live-card-label">Conexão Viva (Auto-sync)</div>
+          <div class="live-card-meta">
+            No GitHub Pages o painel lê <code>./live_status.json</code> a cada 15s. Quando você estiver rodando a operação com a API local (<code>uvicorn</code> na porta 8000), clique em <b>Usar API Local (5s)</b> para acompanhar cada estágio M1–M8 em tempo real direto do SQLite.
+          </div>
+          <div class="live-connect-row" style="margin-top:4px;">
+            <input id="live-endpoint-input" class="live-input" type="url" value="${escapeHtml(liveState.endpoint)}" aria-label="URL de telemetria ao vivo" />
+            <button type="button" class="live-action-btn primary" id="live-save-endpoint">Conectar</button>
+            <button type="button" class="live-action-btn" id="live-use-local">${isLocalApi ? 'Voltar p/ Snapshot' : 'Usar API Local (5s)'}</button>
+            <button type="button" class="live-action-btn" id="live-refresh-now">Atualizar agora</button>
+          </div>
+        </div>
+      `;
+
+      const goCreationBtn = document.getElementById('live-go-creation');
+      if (goCreationBtn) {
+        goCreationBtn.addEventListener('click', () => {
+          liveDialog.close();
+          openDiagram('criacao_master');
+          if (!view.openSubs.has('C-F4')) onNodeBodyTap('C-F4');
+          else frameCluster('C-F4');
+        });
+      }
+      const goOpBtn = document.getElementById('live-go-op');
+      if (goOpBtn) {
+        goOpBtn.addEventListener('click', () => {
+          liveDialog.close();
+          jumpToOperationStage(op.active_node_id || null);
+        });
+      }
+      liveDialogBody.querySelectorAll('[data-jump-op]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetNode = btn.getAttribute('data-jump-op');
+          liveDialog.close();
+          jumpToOperationStage(targetNode);
+        });
+      });
+      const saveBtn = document.getElementById('live-save-endpoint');
+      const inputEl = document.getElementById('live-endpoint-input');
+      if (saveBtn && inputEl) {
+        saveBtn.addEventListener('click', () => {
+          const nextUrl = (inputEl.value || '').trim() || './live_status.json';
+          liveState.endpoint = nextUrl;
+          try { localStorage.setItem(LIVE_STORAGE_KEY, nextUrl); } catch (e) {}
+          restartLivePolling();
+          fetchLiveStatus();
+        });
+      }
+      const toggleLocalBtn = document.getElementById('live-use-local');
+      if (toggleLocalBtn) {
+        toggleLocalBtn.addEventListener('click', () => {
+          const nextUrl = liveState.endpoint === './live_status.json' ? DEFAULT_LOCAL_API_URL : './live_status.json';
+          liveState.endpoint = nextUrl;
+          try { localStorage.setItem(LIVE_STORAGE_KEY, nextUrl); } catch (e) {}
+          restartLivePolling();
+          fetchLiveStatus();
+        });
+      }
+      const refreshBtn = document.getElementById('live-refresh-now');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => fetchLiveStatus());
+      }
+    }
+
+    async function fetchLiveStatus() {
+      const base = liveState.endpoint || './live_status.json';
+      const sep = base.includes('?') ? '&' : '?';
+      const url = `${base}${sep}t=${Date.now()}`;
+      try {
+        const resp = await fetch(url, { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const payload = await resp.json();
+        if (payload && payload.creation && payload.operation) {
+          liveState.data = payload;
+          liveState.lastSyncAt = new Date();
+          liveState.lastError = null;
+        }
+      } catch (err) {
+        liveState.lastError = (err && err.message) ? err.message : 'sem conexão';
+      }
+      applyLiveStatusToDiagrams(liveState.data);
+    }
+
+    function stopLivePolling() {
+      if (liveState.pollTimer) {
+        clearInterval(liveState.pollTimer);
+        liveState.pollTimer = null;
+      }
+    }
+
+    function restartLivePolling() {
+      stopLivePolling();
+      if (document.visibilityState === 'hidden') return;
+      const isFastApi = liveState.endpoint !== './live_status.json' || location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+      const intervalMs = isFastApi ? 5000 : 15000;
+      liveState.pollTimer = setInterval(fetchLiveStatus, intervalMs);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') stopLivePolling();
+      else {
+        fetchLiveStatus();
+        restartLivePolling();
+      }
+    });
+
+    if (btnLive && liveDialog) {
+      btnLive.addEventListener('click', () => {
+        renderLiveDialog();
+        if (typeof liveDialog.showModal === 'function') liveDialog.showModal();
+        else liveDialog.setAttribute('open', '');
+        fetchLiveStatus();
+      });
+      // Fallback de light-dismiss para navegadores sem suporte nativo a <dialog closedby="any">
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const outside = (e, dlg) => {
+          const r = dlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        liveDialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, liveDialog); });
+        liveDialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, liveDialog)) liveDialog.close(); });
+      }
+    }
+
     btnHere.addEventListener('click', () => {
+      const op = liveState.data && liveState.data.operation;
+      const isOpActive = Boolean(op && op.active_node_id && (op.status === 'RUNNING' || op.status === 'WAITING_HITL'));
+      if (isOpActive && state.currentDiagramId === 'operacao_master') {
+        jumpToOperationStage(op.active_node_id);
+        return;
+      }
       if (state.currentDiagramId === 'criacao_master') {
         state.focusUid = 'C-F4';
         if (!view.openSubs.has('C-F4')) onNodeBodyTap('C-F4');
         else frameCluster('C-F4');
+      } else if (isOpActive) {
+        jumpToOperationStage(op.active_node_id);
       } else {
         openDiagram('criacao_master');
         onNodeBodyTap('C-F4');
@@ -6353,6 +6996,9 @@
     buildMenuLists();
     lastPortrait = isPortraitViewport();
     openDiagram('criacao_master');
+    applyLiveStatusToDiagrams(liveState.data);
+    fetchLiveStatus();
+    restartLivePolling();
     // IBM Plex chega depois: remede os textos e redesenha sem perder o que está aberto
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
