@@ -202,8 +202,10 @@ def run_test_1_omni_tariff_quality(
     """Teste 1: Tarifa real e qualidade `gemini-omni-1.2-flash` (720p vs 360p)."""
     est = _ESTIMATED_LIVE_COST_USD[1]
     settings = LLMSettings()
-    missing = _missing_google_llm_vars(settings)
-    has_creds = not missing
+    has_creds = bool(
+        settings.gemini_api_key and settings.gemini_api_key.get_secret_value().strip()
+    )
+    missing = [] if has_creds else ["GEMINI_API_KEY"]
 
     if not live:
         return ProbeTestOutcome(
@@ -320,8 +322,10 @@ def run_test_2_first_frame_with_references(
     """Teste 2: Compatibilidade `first_frame` + `reference_images` via `GeminiApiAdapter`."""
     est = _ESTIMATED_LIVE_COST_USD[2]
     settings = LLMSettings()
-    missing = _missing_google_llm_vars(settings)
-    has_creds = not missing
+    has_creds = bool(
+        settings.gemini_api_key and settings.gemini_api_key.get_secret_value().strip()
+    )
+    missing = [] if has_creds else ["GEMINI_API_KEY"]
 
     if not live:
         return ProbeTestOutcome(

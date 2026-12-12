@@ -479,3 +479,32 @@ def test_week1_probe_real_engines_live_tests_1_2_3_5_6_offline_fakes(
     assert "perceptual_filter" in by_id[6].details
     assert report.total_spent_usd == round(sum(t.actual_cost_usd for t in report.tests), 6)
 
+
+def test_gemini_api_adapter_forces_developer_client_even_under_vertex_backend(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from src.agents.llm_factory import GoogleBackend, LLMSettings
+    from src.providers import gemini_api as gemini_api_mod
+
+    captured_backends: list[GoogleBackend] = []
+
+    def _fake_create_genai_client(cfg: LLMSettings | None = None) -> object:
+        assert cfg is not None
+        captured_backends.append(cfg.llm_backend)
+        return object()
+
+    monkeypatch.setattr(gemini_api_mod, "create_genai_client", _fake_create_genai_client)
+    vertex_settings = LLMSettings(
+        llm_backend=GoogleBackend.VERTEX_AI,
+        google_cloud_project="my-gcp-project",
+        gemini_api_key="test-dev-key",  # type: ignore[arg-type]
+    )
+    adapter = gemini_api_mod.GeminiApiAdapter(
+        jobs_base_dir=tmp_path,
+        llm_settings=vertex_settings,
+    )
+    _ = adapter._get_client()
+    assert captured_backends == [GoogleBackend.GEMINI_API]
+
+

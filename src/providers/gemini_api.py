@@ -24,7 +24,7 @@ from google.genai import types
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from src.agents.llm_factory import LLMSettings, create_genai_client
+from src.agents.llm_factory import GoogleBackend, LLMSettings, create_genai_client
 from src.domain.enums import CoQCategory, JobStatus, MediaProviderMode
 from src.domain.governance import ConfigFingerprint
 from src.finops.engine import FinOpsEngine
@@ -155,7 +155,9 @@ class GeminiApiAdapter(MediaProviderAdapter):
 
     def _get_client(self) -> Any:
         if self._client is None:
-            self._client = create_genai_client(self.llm_settings)
+            base_cfg = self.llm_settings if self.llm_settings is not None else LLMSettings()
+            dev_cfg = base_cfg.model_copy(update={"llm_backend": GoogleBackend.GEMINI_API})
+            self._client = create_genai_client(dev_cfg)
         return self._client
 
     def _episode_media_dir(self, episode_id: str) -> Path:
